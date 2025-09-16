@@ -1,0 +1,65 @@
+name: frontend
+description: A new Flutter project for Kerala Health Initiative System (KERIS)
+
+# Prevent publishing to pub.dev
+publish_to: "none"
+
+# App version
+version: 1.0.0+1
+
+# SDK version constraints
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+# Dependencies
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # For internationalization and localization support
+  flutter_localizations:
+    sdk: flutter
+  
+  # For internationalization utilities
+  intl: any
+  
+  # For opening Google Maps navigation
+  url_launcher: ^6.2.6
+  
+  # For getting current location (latitude/longitude)  
+  geolocator: ^12.0.0
+  
+  # Material Design icons
+  cupertino_icons: ^1.0.8
+
+# Development dependencies
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  
+  # Flutter linting rules
+  flutter_lints: ^5.0.0
+
+# Flutter configuration
+flutter:
+  # Enable Material Design
+  uses-material-design: true
+  
+  # Enable code generation for localization
+  generate: true
+  
+  # Assets configuration
+  assets:
+    # Images directory
+    - assets/images/
+    
+    # Specific hospital background image
+    - assets/images/Rajagiri_Hospital_Kerala.jpg
+  
+  # Fonts (uncomment and configure if custom fonts are needed)
+  # fonts:
+  #   - family: CustomFont
+  #     fonts:
+  #       - asset: assets/fonts/CustomFont-Regular.ttf
+  #       - asset: assets/fonts/CustomFont-Bold.ttf
+  #         weight: 700
