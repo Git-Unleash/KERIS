@@ -1,14 +1,12 @@
 // App.jsx
 import React from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-
-import AadhaarPage from "./aadhar";
-import OtpPage from "./otppage";
 import Login from "./pages/auth/Login";
 import DoctorDashboard from "./pages/doctor/DoctorDashboard";
 import Layout from "./components/Layout";
 import AddPatient from "./pages/doctor/AddPatient";
 import PatientDetails from "./pages/doctor/PatientDetails";
+import Developer from "./devloper";
 
 
 
@@ -42,7 +40,7 @@ function App() {
     </Layout>
   }
 />
-        
+      <Route path="/dev" element={<Developer />} />
       </Routes>
     </Router>
   );
