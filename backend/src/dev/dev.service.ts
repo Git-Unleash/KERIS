@@ -1,25 +1,35 @@
-import { Injectable } from '@nestjs/common';
-import { Admin } from './dev.entity';
-
+import { Injectable, ConflictException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { Admin } from './schemas/dev.schema';
 
 @Injectable()
 export class AdminsService {
-  private admins: Admin[] = [];
-  private counter = 1;
+  constructor(
+    @InjectModel(Admin.name) private readonly adminModel: Model<Admin>,
+  ) {}
 
-  findAll(): Admin[] {
-    return this.admins;
+  async findAll(): Promise<Admin[]> {
+    return this.adminModel.find().exec();
   }
 
-  create(admin: Omit<Admin, 'id'>): Admin {
-    const newAdmin = { id: this.counter++, ...admin };
-    this.admins.push(newAdmin);
-    return newAdmin;
+  async create(admin: { email: string; password: string; district: string; role?: string }): Promise<Admin> {
+    try {
+      const newAdmin = new this.adminModel({
+        ...admin,
+        role: admin.role || 'admin',
+      });
+      return await newAdmin.save();
+    } catch (error) {
+      if (error.code === 11000) {
+        throw new ConflictException('Email already exists');
+      }
+      throw error;
+    }
   }
 
-  delete(id: number) {
-    const before = this.admins.length;
-    this.admins = this.admins.filter((a) => a.id !== id);
-    return { success: this.admins.length < before };
+  async delete(id: string): Promise<{ success: boolean }> {
+    const result = await this.adminModel.findByIdAndDelete(id);
+    return { success: !!result };
   }
 }

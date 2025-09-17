@@ -12,13 +12,13 @@ export class AdminsController {
 
   @Post()
   createAdmin(
-    @Body() body: { email: string; password: string; district: string },
+    @Body() body: { email: string; password: string; district: string; role?: string },
   ) {
     return this.adminsService.create(body);
   }
 
   @Delete(':id')
   deleteAdmin(@Param('id') id: string) {
-    return this.adminsService.delete(Number(id));
+    return this.adminsService.delete(id);
   }
 }

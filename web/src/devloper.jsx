@@ -145,29 +145,30 @@ export default function Developer() {
           </thead>
           <tbody>
             {admins.map((admin) => (
-              <tr key={admin.id} className="hover:bg-gray-50">
-                {/* Actions column FIRST */}
-                <td className="p-2 border text-center space-x-3">
-                  <button
-                    onClick={() => handleCopy(admin)}
-                    className="text-blue-500 hover:underline"
-                  >
-                    Copy
-                  </button>
-                  <span className="text-gray-400">|</span>
-                  <button
-                    onClick={() => handleDelete(admin.id)}
-                    className="text-red-500 hover:underline"
-                  >
-                    Delete
-                  </button>
-                </td>
+  <tr key={admin._id} className="hover:bg-gray-50">
+    {/* Actions column FIRST */}
+    <td className="p-2 border text-center space-x-3">
+      <button
+        onClick={() => handleCopy(admin)}
+        className="text-blue-500 hover:underline"
+      >
+        Copy
+      </button>
+      <span className="text-gray-400">|</span>
+      <button
+        onClick={() => handleDelete(admin._id)}
+        className="text-red-500 hover:underline"
+      >
+        Delete
+      </button>
+    </td>
 
-                <td className="p-2 border">{admin.email}</td>
-                <td className="p-2 border">{admin.password}</td>
-                <td className="p-2 border">{admin.district}</td>
-              </tr>
-            ))}
+    <td className="p-2 border">{admin.email}</td>
+    <td className="p-2 border">{admin.password}</td>
+    <td className="p-2 border">{admin.district}</td>
+  </tr>
+))}
+
             {admins.length === 0 && (
               <tr>
                 <td colSpan="4" className="text-center p-2 text-gray-500">

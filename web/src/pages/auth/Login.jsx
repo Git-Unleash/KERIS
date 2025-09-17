@@ -57,6 +57,7 @@ const HamburgerIcon = ({ className }) => (
   </svg>
 );
 
+// Color constants - IMPORTANT: These must be defined before the component
 const TRUST_BLUE = '#1E88E5';
 const TRUST_BLUE_DARK = '#1565C0';
 const WHITE = '#FFFFFF';
@@ -71,22 +72,22 @@ function validateEmail(email) {
 
 export default function Login() {
   const [selectedRole, setSelectedRole] = useState('doctor');
-  const [email, setEmail] = useState('doctor@keris.gov.in');
-  const [password, setPassword] = useState('password');
+  const [email, setEmail] = useState('doctor1111ww1@test.com');
+  const [password, setPassword] = useState('doctor123');
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [loading, setLoading] = useState(false);
 
-  const navigate = useNavigate(); // <-- INSIDE the component
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (selectedRole === 'doctor') {
-      setEmail('doctor@keris.gov.in');
-      setPassword('password');
+      setEmail('doctor1111ww1@test.com');
+      setPassword('doctor123');
     } else {
-      setEmail('admin@keris.gov.in');
-      setPassword('password');
+      setEmail('admin@test777.com');
+      setPassword('12345');
     }
   }, [selectedRole]);
 
@@ -95,7 +96,7 @@ export default function Login() {
     if (!email) newErrors.email = 'Email is required';
     else if (!validateEmail(email)) newErrors.email = 'Enter a valid email address';
     if (!password) newErrors.password = 'Password is required';
-    else if (password.length < 6) newErrors.password = 'Password must be at least 6 characters';
+    else if (password.length < 3) newErrors.password = 'Password must be at least 3 characters';
     setErrors(newErrors);
   }, [email, password]);
 
@@ -113,19 +114,79 @@ export default function Login() {
 
   const togglePasswordVisibility = () => setShowPassword((v) => !v);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setTouched({ email: true, password: true });
-    if (Object.keys(errors).length > 0) return;
+    
+    if (Object.keys(errors).length > 0) {
+      alert('Please fix the form errors before submitting');
+      return;
+    }
+
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
+    
+    try {
+      // Direct login attempt - let backend validate everything
+      const response = await fetch("http://localhost:3000/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          password
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        
+        // Provide specific error messages based on response
+        if (response.status === 401) {
+          throw new Error('Invalid email or password. Please check your credentials.');
+        } else if (response.status === 404) {
+          throw new Error(`Email ${email} is not registered as a ${selectedRole}.`);
+        } else {
+          throw new Error(errorData.message || 'Login failed. Please try again.');
+        }
+      }
+
+      const data = await response.json();
+      
+      // Verify the returned role matches selected role
+      if (data.role !== selectedRole) {
+        alert(`Login failed: Your account is registered as ${data.role}, but you selected ${selectedRole}. Please select the correct role.`);
+        setLoading(false);
+        return;
+      }
+
+      // Store tokens and user data in sessionStorage
+      sessionStorage.setItem("access_token", data.access_token);
+      sessionStorage.setItem("user_email", data.email);
+      sessionStorage.setItem("user_role", data.role);
+      
+      // Store additional user info if available
+      if (data.district) {
+        sessionStorage.setItem("user_district", data.district);
+      }
+
+      console.log('Login successful:', {
+        email: data.email,
+        role: data.role,
+        tokenLength: data.access_token.length
+      });
+
+      // Navigate based on role
       if (selectedRole === "doctor") {
         navigate("/doctor/dashboard");
       } else {
-        // navigate to admin dashboard if needed
+        navigate("/admindash");
       }
-    }, 1200);
+
+    } catch (err) {
+      console.error('Login error:', err);
+      alert(err.message || "Login failed. Please check your credentials and try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const isFormValid = !errors.email && !errors.password && email && password;
@@ -396,8 +457,8 @@ export default function Login() {
           <div className="mt-6 w-full bg-[#F5F5F5] rounded-lg p-4 text-xs text-[#666666]">
             <div className="font-medium mb-2">Demo Credentials:</div>
             <div>
-              <div><strong>Doctor:</strong> doctor@keris.gov.in / password</div>
-              <div><strong>Admin:</strong> admin@keris.gov.in / password</div>
+              <div><strong>Doctor:</strong> doctor1111ww1@test.com / doctor123</div>
+              <div><strong>Admin:</strong> admin@test777.com / 12345</div>
             </div>
           </div>
 
