@@ -489,7 +489,7 @@ class _AmbassadorDashboardState extends State<AmbassadorDashboard> with TickerPr
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF2D3748)), // ✅ Dark text
           ),
           const SizedBox(height: 16),
-          ...availableTasks.map((task) => _buildTaskCard(task)).toList(),
+          ...availableTasks.map((task) => _buildTaskCard(task)),
         ],
       ),
     );
@@ -594,7 +594,7 @@ class _AmbassadorDashboardState extends State<AmbassadorDashboard> with TickerPr
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF2D3748)), // ✅ Dark text
           ),
           const SizedBox(height: 16),
-          ...earningsHistory.map((earning) => _buildEarningCard(earning)).toList(),
+          ...earningsHistory.map((earning) => _buildEarningCard(earning)),
         ],
       ),
     );
