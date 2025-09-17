@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'healthDetails.dart';
 
 class CampsPage extends StatefulWidget {
   final String language;
-  
   const CampsPage({super.key, required this.language});
-
   @override
   State<CampsPage> createState() => _CampsPageState();
 }
@@ -16,6 +15,16 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
   String selectedDistanceFilter = 'all';
   late AnimationController _animationController;
   
+  // ✅ ADDED: Booking management
+  List<Map<String, dynamic>> bookedCamps = [];
+  Map<String, List<String>> campAvailableDates = {
+    'Bandhu Mobile Clinic': ['September 18, 2025', 'September 19, 2025', 'September 20, 2025', 'September 22, 2025'],
+    'Kerala Community Health Drive': ['September 19, 2025', 'September 20, 2025', 'September 21, 2025', 'September 23, 2025'],
+    'Rural Health & Wellness Camp': ['September 20, 2025', 'September 21, 2025', 'September 22, 2025', 'September 24, 2025'],
+    'Mobile Health Initiative': ['September 21, 2025', 'September 22, 2025', 'September 23, 2025', 'September 25, 2025'],
+    'Digital Health Awareness Camp': ['September 22, 2025', 'September 23, 2025', 'September 24, 2025', 'September 26, 2025'],
+  };
+
   final List<Map<String, dynamic>> camps = [
     {
       'name': 'Bandhu Mobile Clinic',
@@ -143,23 +152,23 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
   Map<String, Map<String, String>> get translations => {
     'nearby_camps': {
       'hindi': 'निकटतम स्वास्थ्य शिविर',
-      'tamil': 'அருகிலுள்ள சுகாதார முகாம்கள்',
-      'telugu': 'సమీప ఆరోగ్య శిబిరాలు',
+      'tamil': 'அருகிலুள்ள சுகாதார முகाম்கள்',
+      'telugu': 'సమీప ఆరోగ్య శిবిরాలు',
       'bengali': 'কাছাকাছি স্বাস্থ্য শিবির',
       'gujarati': 'નજીકના આરોગ્ય શિબિરો',
       'marathi': 'जवळचे आरोग्य शिबिर',
     },
-    'register_now': {
-      'hindi': 'अभी पंजीकरण करें',
-      'tamil': 'இப்போது பதிவு செய்யுங்கள்',
-      'telugu': 'ఇప్పుడే నమోదు చేయండి',
-      'bengali': 'এখনই নিবন্ধন করুন',
-      'gujarati': 'હવે નોંધણી કરો',
-      'marathi': 'आता नोंदणी करा',
+    'book_now': { // ✅ Changed from register_now to book_now
+      'hindi': 'अभी बुक करें',
+      'tamil': 'இப்போது புக் செய்யுங்கள்',
+      'telugu': 'ఇప్పుడు బుక్ చేయండి',
+      'bengali': 'এখনই বুক করুন',
+      'gujarati': 'હવે બુક કરો',
+      'marathi': 'आता बुक करा',
     },
     'get_directions': {
       'hindi': 'दिशा-निर्देश पाएं',
-      'tamil': 'திசைகளைப் பெறுங்कள்',
+      'tamil': 'திசைகளைப் பெறुங்கள்',
       'telugu': 'దిశలను పొందండి',
       'bengali': 'দিকনির্দেশ পান',
       'gujarati': 'દિશાઓ મેળવો',
@@ -167,7 +176,7 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
     },
     'benefits': {
       'hindi': 'लाभ',
-      'tamil': 'நன்மைகள்',
+      'tamil': 'நன்मैகள்',
       'telugu': 'ప్రయోజనాలు',
       'bengali': 'উপকারিতা',
       'gujarati': 'ફાયદા',
@@ -175,7 +184,7 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
     },
     'seats_available': {
       'hindi': 'उपलब्ध सीटें',
-      'tamil': 'இருக்கைகள் கிடைக்கின்றன',
+      'tamil': 'இருক്கैகள் கিடைक्किन्றन',
       'telugu': 'సీట్లు అందుబాటులో ఉన్నాయి',
       'bengali': 'আসন উপলব্ধ',
       'gujarati': 'બેઠકો ઉપલબ્ધ',
@@ -183,7 +192,7 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
     },
     'filter_seats': {
       'hindi': 'सीट के अनुसार फिल्टर',
-      'tamil': 'இருக்கைகள் வடிகட்டு',
+      'tamil': 'இருક্কैকள் वडिকट्टু',
       'telugu': 'సీట్ల ఫిల్టర్',
       'bengali': 'আসন ফিল্টার',
       'gujarati': 'બેઠક ફિલ્ટર',
@@ -191,11 +200,60 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
     },
     'filter_distance': {
       'hindi': 'दूरी के अनुसार फिल्टर',
-      'tamil': 'தூர வடிकட्டு',
+      'tamil': 'தूர वডिকট्टु',
       'telugu': 'దూర ఫిల్టర్',
       'bengali': 'দূরত্ব ফিল্টার',
       'gujarati': 'અંતર ફિલ્ટર',
       'marathi': 'अंतर फिल्टर',
+    },
+    // ✅ ADDED: New booking translations
+    'select_date': {
+      'hindi': 'तारीख चुनें',
+      'tamil': 'தারিख् चुनें',
+      'telugu': 'తేదీ ఎంచుకోండి',
+      'bengali': 'তারিখ বেছে নিন',
+      'gujarati': 'તારીખ પસંદ કરો',
+      'marathi': 'तारीख निवडा',
+    },
+    'booking_confirmation': {
+      'hindi': 'बुकिंग की पुष्टि',
+      'tamil': 'बुकिंग् पुष्टि',
+      'telugu': 'బుకింగ్ నిర్ధారణ',
+      'bengali': 'বুকিং নিশ্চিতকরণ',
+      'gujarati': 'બુકિંગ પુષ્ટિ',
+      'marathi': 'बुकिंग पुष्टी',
+    },
+    'camp_details': {
+      'hindi': 'शिविर विवरण',
+      'tamil': 'முকाম् विवरण',
+      'telugu': 'క్యాంప్ వివరాలు',
+      'bengali': 'ক্যাম্প বিবরণ',
+      'gujarati': 'કેમ્પ વિગતો',
+      'marathi': 'कँप तपशील',
+    },
+    'confirm_booking': {
+      'hindi': 'बुकिंग की पुष्टि करें',
+      'tamil': 'बुकिंग् पुष्टि करें',
+      'telugu': 'బుకింగ్ను నిర్ధారించండి',
+      'bengali': 'বুকিং নিশ্চিত করুন',
+      'gujarati': 'બુકિંગની પુષ્ટિ કરો',
+      'marathi': 'बुकिंग निश्चित करा',
+    },
+    'booking_successful': {
+      'hindi': 'बुकिंग सफल',
+      'tamil': 'बुकिंग् सफल',
+      'telugu': 'బుకింగ్ విజయవంతం',
+      'bengali': 'বুকিং সফল',
+      'gujarati': 'બુકિંગ સફળ',
+      'marathi': 'बुकिंग यशस्वी',
+    },
+    'already_booked': {
+      'hindi': 'पहले से बुक किया गया',
+      'tamil': 'मुन्बे बुक् किया गया',
+      'telugu': 'ఇప్పటికే బుక్ చేయబడింది',
+      'bengali': 'ইতিমধ্যে বুক করা হয়েছে',
+      'gujarati': 'પહેલેથી બુક કરેલ',
+      'marathi': 'आधीच बुक केलेले',
     },
   };
 
@@ -229,11 +287,217 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
     return filtered;
   }
 
+  // ✅ ADDED: Check if camp is already booked for a specific date
+  bool isCampBookedForDate(String campName, String date) {
+    return bookedCamps.any((booking) => 
+      booking['camp']['name'] == campName && booking['selectedDate'] == date
+    );
+  }
+
+  // ✅ ADDED: Check if any camp is booked for a specific date
+  bool isDateBlocked(String date) {
+    return bookedCamps.any((booking) => booking['selectedDate'] == date);
+  }
+
+  // ✅ ADDED: Show date selection dialog
+  void _showDateSelection(BuildContext context, Map<String, dynamic> camp) {
+    List<String> availableDates = campAvailableDates[camp['name']] ?? [];
+    
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(
+            getTranslation('select_date'),
+            style: const TextStyle(color: Color(0xFF2D3748), fontWeight: FontWeight.bold),
+          ),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount: availableDates.length,
+              itemBuilder: (context, index) {
+                String date = availableDates[index];
+                bool isBlocked = isDateBlocked(date);
+                bool isAlreadyBooked = isCampBookedForDate(camp['name'], date);
+                
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  child: ListTile(
+                    leading: Icon(
+                      isBlocked || isAlreadyBooked ? Icons.block : Icons.calendar_today,
+                      color: isBlocked || isAlreadyBooked ? const Color(0xFF8B93A6) : const Color(0xFF6B73FF),
+                    ),
+                    title: Text(
+                      date,
+                      style: TextStyle(
+                        color: isBlocked || isAlreadyBooked ? const Color(0xFF8B93A6) : const Color(0xFF2D3748),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    subtitle: Text(
+                      isAlreadyBooked ? getTranslation('already_booked') : 
+                      isBlocked ? "Other camp booked this day" : "Available",
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isBlocked || isAlreadyBooked ? const Color(0xFF8B93A6) : const Color(0xFF4A5568),
+                      ),
+                    ),
+                    onTap: (isBlocked || isAlreadyBooked) ? null : () {
+                      Navigator.of(context).pop();
+                      _showBookingConfirmation(context, camp, date);
+                    },
+                    tileColor: isBlocked || isAlreadyBooked ? const Color(0xFFF8F9FA) : const Color(0xFFBBF0F8),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  ),
+                );
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel', style: TextStyle(color: Color(0xFF6B73FF))),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // ✅ ADDED: Show booking confirmation dialog
+  void _showBookingConfirmation(BuildContext context, Map<String, dynamic> camp, String selectedDate) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(
+            getTranslation('booking_confirmation'),
+            style: const TextStyle(color: Color(0xFF2D3748), fontWeight: FontWeight.bold),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                getTranslation('camp_details'),
+                style: const TextStyle(color: Color(0xFF6B73FF), fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 12),
+              _buildConfirmationDetail("Camp Name", camp['name']),
+              _buildConfirmationDetail("Location", camp['location']),
+              _buildConfirmationDetail("Date", selectedDate),
+              _buildConfirmationDetail("Time", camp['time']),
+              _buildConfirmationDetail("Organizer", camp['organizer']),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFBBF0F8),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      getTranslation('benefits'),
+                      style: const TextStyle(color: Color(0xFF6B73FF), fontWeight: FontWeight.bold, fontSize: 14),
+                    ),
+                    const SizedBox(height: 8),
+                    ...camp['benefits'].map<Widget>((benefit) => 
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.check, color: Color(0xFF6B73FF), size: 16),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                benefit,
+                                style: const TextStyle(color: Color(0xFF2D3748), fontSize: 12),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    ).toList(),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel', style: TextStyle(color: Color(0xFF8B93A6))),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _confirmBooking(context, camp, selectedDate);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF6B73FF),
+                foregroundColor: Colors.white,
+              ),
+              child: Text(getTranslation('confirm_booking')),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildConfirmationDetail(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 80,
+            child: Text(
+              "$label:",
+              style: const TextStyle(color: Color(0xFF8B93A6), fontSize: 12, fontWeight: FontWeight.w500),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: const TextStyle(color: Color(0xFF2D3748), fontSize: 12, fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ✅ ADDED: Confirm booking and add to booked camps
+  void _confirmBooking(BuildContext context, Map<String, dynamic> camp, String selectedDate) {
+    setState(() {
+      bookedCamps.add({
+        'camp': camp,
+        'selectedDate': selectedDate,
+        'bookingTime': DateTime.now(),
+      });
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          "${getTranslation('booking_successful')}!\n${camp['name']} - $selectedDate",
+          style: const TextStyle(color: Colors.white),
+        ),
+        backgroundColor: const Color(0xFF6B73FF),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 3),
+      ),
+    );
+  }
+
   Future<void> _openGoogleMaps(BuildContext context, String destination, String coordinates) async {
     try {
       Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
       final url = "https://www.google.com/maps/dir/?api=1&origin=${position.latitude},${position.longitude}&destination=$coordinates&travelmode=driving";
-      
       if (await canLaunchUrl(Uri.parse(url))) {
         await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
       } else {
@@ -243,789 +507,405 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Could not open Google Maps: $e"),
-          backgroundColor: const Color(0xFF6B73FF), // Updated to pastel purple
+          backgroundColor: const Color(0xFF6B73FF),
           behavior: SnackBarBehavior.floating,
         ),
       );
     }
   }
 
-  void _showCampDetails(BuildContext context, Map<String, dynamic> camp) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        height: MediaQuery.of(context).size.height * 0.85,
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8F9FA), // ✅ Healthcare background
+      body: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Colors.white, Color(0xFFF8F9FA)], // Updated to soft pearl
-          ),
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(25),
-            topRight: Radius.circular(25),
+          image: DecorationImage(
+            image: AssetImage('assets/images/Rajagiri_Hospital_Kerala.jpg'),
+            fit: BoxFit.cover,
           ),
         ),
-        child: Column(
-          children: [
-            // Handle bar
-            Container(
-              margin: const EdgeInsets.only(top: 12),
-              width: 50,
-              height: 5,
-              decoration: BoxDecoration(
-                color: const Color(0xFFDDCDFF).withOpacity(0.5), // Soft lavender handle
-                borderRadius: BorderRadius.circular(3),
-              ),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.white.withOpacity(0.9),
+                Colors.white.withOpacity(0.95),
+              ],
             ),
-            
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Header with rating
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            camp['name'],
-                            style: const TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFF6B73FF), // Soft purple-blue
-                            ),
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          ),
+          child: SafeArea(
+            child: Column(
+              children: [
+                // Navigation Header
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black12,
+                        blurRadius: 4,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF9DF0B3), Color(0xFFBBF0F8)], // Mint-blue gradient
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.star, color: Color(0xFF2D3748), size: 16),
-                              const SizedBox(width: 4),
-                              Text(
-                                camp['rating'].toString(),
-                                style: const TextStyle(
-                                  color: Color(0xFF2D3748),
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                ),
+                            color: const Color(0xFFBBF0F8), // ✅ Light Blue
+                            borderRadius: BorderRadius.circular(8),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black12,
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
                               ),
                             ],
                           ),
+                          child: const Icon(
+                            Icons.arrow_back_ios_rounded,
+                            color: Color(0xFF6B73FF), // ✅ Primary Blue
+                            size: 20,
+                          ),
                         ),
-                      ],
-                    ),
-                    
-                    const SizedBox(height: 20),
-                    
-                    // Info cards
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFF8F9FA), Color(0xFFBBF0F8)], // Soft pearl to arctic blue
-                        ),
-                        borderRadius: BorderRadius.circular(15),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFFBBF0F8).withOpacity(0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
                       ),
-                      child: Column(
-                        children: [
-                          _buildInfoRow(Icons.location_on_rounded, "Location", camp['address']),
-                          const Divider(height: 20, color: Color(0xFFDDCDFF)),
-                          _buildInfoRow(Icons.access_time_rounded, "Time", "${camp['time']} | ${camp['date']}"),
-                          const Divider(height: 20, color: Color(0xFFDDCDFF)),
-                          _buildInfoRow(Icons.business_rounded, "Organizer", camp['organizer']),
-                          const Divider(height: 20, color: Color(0xFFDDCDFF)),
-                          _buildInfoRow(Icons.phone_rounded, "Contact", camp['contact']),
-                          const Divider(height: 20, color: Color(0xFFDDCDFF)),
-                          _buildInfoRow(Icons.directions_car_rounded, "Distance", "${camp['distance']} km away"),
-                        ],
-                      ),
-                    ),
-                    
-                    const SizedBox(height: 25),
-                    
-                    // Seats availability
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF9DF0B3), Color(0xFFBBF0F8)], // Mint-blue gradient
-                        ),
-                        borderRadius: BorderRadius.circular(15),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF9DF0B3).withOpacity(0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.event_seat_rounded, color: Color(0xFF2D3748), size: 24),
-                          const SizedBox(width: 15),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  getTranslation('seats_available'),
-                                  style: const TextStyle(
-                                    color: Color(0xFF4A5568),
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                Text(
-                                  "${camp['seats']} Seats",
-                                  style: const TextStyle(
-                                    color: Color(0xFF2D3748),
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.7),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: const Text(
-                              "Available",
-                              style: TextStyle(
-                                color: Color(0xFF2D3748),
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    
-                    const SizedBox(height: 25),
-                    
-                    // Benefits section
-                    Text(
-                      getTranslation('benefits'),
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF6B73FF), // Soft purple-blue
-                      ),
-                    ),
-                    
-                    const SizedBox(height: 15),
-                    
-                    ...camp['benefits'].map<Widget>((benefit) => Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFFDDCDFF).withOpacity(0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF6B73FF), Color(0xFF8B93A6)], // Soft purple-gray
-                              ),
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: const Icon(Icons.check_circle_rounded, color: Colors.white, size: 18),
-                          ),
-                          const SizedBox(width: 15),
-                          Expanded(
-                            child: Text(
-                              benefit,
-                              style: const TextStyle(
-                                fontSize: 15,
-                                color: Color(0xFF2D3748),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    )).toList(),
-                    
-                    const SizedBox(height: 30),
-                    
-                    // Action buttons
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed: () {
-                              Navigator.pop(context);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text("✅ Successfully registered for ${camp['name']}!"),
-                                  backgroundColor: const Color(0xFF6B73FF), // Soft purple
-                                  behavior: SnackBarBehavior.floating,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                              );
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF6B73FF), // Soft purple
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              elevation: 8,
-                            ),
-                            child: Text(
-                              getTranslation('register_now'),
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
+                      
+                      Expanded(
+                        child: Center(
+                          child: Text(
+                            getTranslation('nearby_camps'),
+                            style: const TextStyle(
+                              color: Color(0xFF2D3748), // ✅ Dark text
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
-                        
-                        const SizedBox(width: 15),
-                        
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () {
-                              Navigator.pop(context);
-                              _openGoogleMaps(context, camp['location'], camp['coordinates']);
-                            },
-                            icon: const Icon(Icons.directions_rounded),
-                            label: Text(getTranslation('get_directions')),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF6B73FF), // Soft purple
-                              side: const BorderSide(color: Color(0xFF6B73FF), width: 2),
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                      ),
+                      
+                      // ✅ ADDED: Profile Icon
+                      GestureDetector(
+                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => HealthDetailsPage(language: widget.language))),
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFBBF0F8), // ✅ Light Blue
+                            borderRadius: BorderRadius.circular(8),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black12,
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
                               ),
-                            ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.account_circle_outlined,
+                            color: Color(0xFF6B73FF), // ✅ Primary Blue
+                            size: 20,
                           ),
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+                
+                // Filter Section
+                Container(
+                  margin: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFBBF0F8).withOpacity(0.3), // ✅ Light Blue shadow
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _buildFilterDropdown(
+                          title: getTranslation('filter_seats'),
+                          currentValue: selectedSeatsFilter,
+                          items: ['all', '20+', '30+', '40+', '50+'],
+                          onChanged: (String? newValue) {
+                            setState(() {
+                              selectedSeatsFilter = newValue!;
+                            });
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _buildFilterDropdown(
+                          title: getTranslation('filter_distance'),
+                          currentValue: selectedDistanceFilter,
+                          items: ['all', 'nearby', 'moderate', 'far'],
+                          onChanged: (String? newValue) {
+                            setState(() {
+                              selectedDistanceFilter = newValue!;
+                            });
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                
+                // Camp Cards List
+                Expanded(
+                  child: AnimatedBuilder(
+                    animation: _animationController,
+                    builder: (context, child) {
+                      return ListView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        itemCount: filteredCamps.length,
+                        itemBuilder: (context, index) {
+                          final camp = filteredCamps[index];
+                          
+                          return SlideTransition(
+                            position: Tween<Offset>(
+                              begin: const Offset(1.0, 0.0),
+                              end: Offset.zero,
+                            ).animate(
+                              CurvedAnimation(
+                                parent: _animationController,
+                                curve: Interval(
+                                  index * 0.1,
+                                  1.0,
+                                  curve: Curves.easeOutBack,
+                                ),
+                              ),
+                            ),
+                            child: _buildCampCard(camp),
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildInfoRow(IconData icon, String label, String value) {
-    return Row(
+  Widget _buildFilterDropdown({
+    required String title,
+    required String currentValue,
+    required List<String> items,
+    required void Function(String?) onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF6B73FF), Color(0xFF8B93A6)], // Soft purple-gray
-            ),
-            borderRadius: BorderRadius.circular(8),
+        Text(
+          title,
+          style: const TextStyle(
+            color: Color(0xFF4A5568), // ✅ Light text
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
           ),
-          child: Icon(icon, color: Colors.white, size: 18),
         ),
-        const SizedBox(width: 15),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          value: currentValue,
+          decoration: InputDecoration(
+            border: OutlineInputBorder(
+              borderSide: BorderSide(color: const Color(0xFFBBF0F8)), // ✅ Light Blue border
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: const Color(0xFFBBF0F8)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: const Color(0xFF6B73FF)), // ✅ Primary Blue border
+            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            isDense: true,
+          ),
+          items: items.map((String item) {
+            return DropdownMenuItem<String>(
+              value: item,
+              child: Text(
+                item.toUpperCase(),
                 style: const TextStyle(
                   fontSize: 12,
-                  color: Color(0xFF8B93A6), // Soft gray-blue
-                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF2D3748), // ✅ Dark text
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Color(0xFF2D3748),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
+            );
+          }).toList(),
+          onChanged: onChanged,
         ),
       ],
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA), // Soft pearl background
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Custom App Bar
-            Container(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFDDCDFF), Color(0xFFF8BBD0)], // Lavender-pink
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFFDDCDFF).withOpacity(0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.arrow_back_ios_rounded,
-                        color: Color(0xFF2D3748),
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                  
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        getTranslation('nearby_camps'),
-                        style: const TextStyle(
-                          color: Color(0xFF6B73FF), // Soft purple-blue
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                  
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF9DF0B3), Color(0xFFBBF0F8)], // Mint-blue
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF9DF0B3).withOpacity(0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Text(
-                      "${filteredCamps.length}",
+  Widget _buildCampCard(Map<String, dynamic> camp) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFBBF0F8).withOpacity(0.2), // ✅ Light Blue shadow
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Camp Header
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      camp['name'],
                       style: const TextStyle(
-                        color: Color(0xFF2D3748),
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
+                        color: Color(0xFF2D3748), // ✅ Dark text
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            
-            // Filters
-            Container(
-              margin: const EdgeInsets.all(20),
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFFBBF0F8).withOpacity(0.2),
-                    blurRadius: 20,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              getTranslation('filter_seats'),
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF6B73FF), // Soft purple-blue
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            DropdownButtonFormField<String>(
-                              value: selectedSeatsFilter,
-                              decoration: InputDecoration(
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: const BorderSide(color: Color(0xFFDDCDFF)),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: const BorderSide(color: Color(0xFF6B73FF), width: 2),
-                                ),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                              ),
-                              items: const [
-                                DropdownMenuItem(value: 'all', child: Text('All Seats')),
-                                DropdownMenuItem(value: '20+', child: Text('20+ Seats')),
-                                DropdownMenuItem(value: '30+', child: Text('30+ Seats')),
-                                DropdownMenuItem(value: '40+', child: Text('40+ Seats')),
-                                DropdownMenuItem(value: '50+', child: Text('50+ Seats')),
-                              ],
-                              onChanged: (value) {
-                                setState(() {
-                                  selectedSeatsFilter = value!;
-                                });
-                              },
-                            ),
-                          ],
-                        ),
+                    const SizedBox(height: 4),
+                    Text(
+                      camp['location'],
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF8B93A6), // ✅ Medium text
                       ),
-                      const SizedBox(width: 15),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              getTranslation('filter_distance'),
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF6B73FF), // Soft purple-blue
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            DropdownButtonFormField<String>(
-                              value: selectedDistanceFilter,
-                              decoration: InputDecoration(
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: const BorderSide(color: Color(0xFFDDCDFF)),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: const BorderSide(color: Color(0xFF6B73FF), width: 2),
-                                ),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                              ),
-                              items: const [
-                                DropdownMenuItem(value: 'all', child: Text('All Distances')),
-                                DropdownMenuItem(value: 'nearby', child: Text('≤ 5 km (Nearby)')),
-                                DropdownMenuItem(value: 'moderate', child: Text('5-15 km (Moderate)')),
-                                DropdownMenuItem(value: 'far', child: Text('> 15 km (Far)')),
-                              ],
-                              onChanged: (value) {
-                                setState(() {
-                                  selectedDistanceFilter = value!;
-                                });
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFBBF0F8), // ✅ Light Blue
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  "${camp['distance']}km away",
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: Color(0xFF6B73FF), // ✅ Primary Blue
+                    fontWeight: FontWeight.w600,
                   ),
-                ],
+                ),
               ),
-            ),
-            
-            // Camps list
-            Expanded(
-              child: AnimatedBuilder(
-                animation: _animationController,
-                builder: (context, child) {
-                  return ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    itemCount: filteredCamps.length,
-                    itemBuilder: (context, index) {
-                      final camp = filteredCamps[index];
-                      final animation = Tween<double>(begin: 0.0, end: 1.0).animate(
-                        CurvedAnimation(
-                          parent: _animationController,
-                          curve: Interval(
-                            index * 0.1,
-                            1.0,
-                            curve: Curves.easeOutBack,
-                          ),
-                        ),
-                      );
-                      
-                      return Transform.scale(
-                        scale: animation.value,
-                        child: Opacity(
-                          opacity: animation.value,
-                          child: GestureDetector(
-                            onTap: () => _showCampDetails(context, camp),
-                            child: Container(
-                              margin: const EdgeInsets.only(bottom: 20),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xFFBBF0F8).withOpacity(0.2),
-                                    blurRadius: 20,
-                                    offset: const Offset(0, 8),
-                                  ),
-                                ],
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(20),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    // Header row
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                camp['name'],
-                                                style: const TextStyle(
-                                                  fontSize: 18,
-                                                  fontWeight: FontWeight.w900,
-                                                  color: Color(0xFF6B73FF), // Soft purple-blue
-                                                ),
-                                              ),
-                                              const SizedBox(height: 4),
-                                              Text(
-                                                camp['location'],
-                                                style: const TextStyle(
-                                                  fontSize: 14,
-                                                  color: Color(0xFF8B93A6), // Soft gray-blue
-                                                  fontWeight: FontWeight.w500,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        
-                                        Column(
-                                          crossAxisAlignment: CrossAxisAlignment.end,
-                                          children: [
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                              decoration: BoxDecoration(
-                                                gradient: const LinearGradient(
-                                                  colors: [Color(0xFF9DF0B3), Color(0xFFBBF0F8)], // Mint-blue
-                                                ),
-                                                borderRadius: BorderRadius.circular(15),
-                                              ),
-                                              child: Text(
-                                                "${camp['distance']} km",
-                                                style: const TextStyle(
-                                                  color: Color(0xFF2D3748),
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                const Icon(Icons.star, color: Color(0xFFED8936), size: 16),
-                                                const SizedBox(width: 2),
-                                                Text(
-                                                  camp['rating'].toString(),
-                                                  style: const TextStyle(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.bold,
-                                                    color: Color(0xFF8B93A6), // Soft gray-blue
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                    
-                                    const SizedBox(height: 15),
-                                    
-                                    // Info chips
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Container(
-                                            padding: const EdgeInsets.all(12),
-                                            decoration: BoxDecoration(
-                                              gradient: const LinearGradient(
-                                                colors: [Color(0xFFF8F9FA), Color(0xFFDDCDFF)], // Pearl to lavender
-                                              ),
-                                              borderRadius: BorderRadius.circular(10),
-                                            ),
-                                            child: Row(
-                                              children: [
-                                                const Icon(Icons.access_time_rounded, color: Color(0xFF6B73FF), size: 16),
-                                                const SizedBox(width: 8),
-                                                Expanded(
-                                                  child: Text(
-                                                    camp['time'],
-                                                    style: const TextStyle(
-                                                      fontSize: 12,
-                                                      fontWeight: FontWeight.w600,
-                                                      color: Color(0xFF2D3748),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                        
-                                        const SizedBox(width: 10),
-                                        
-                                        Container(
-                                          padding: const EdgeInsets.all(12),
-                                          decoration: BoxDecoration(
-                                            gradient: const LinearGradient(
-                                              colors: [Color(0xFF9DF0B3), Color(0xFFBBF0F8)], // Mint-blue
-                                            ),
-                                            borderRadius: BorderRadius.circular(10),
-                                          ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              const Icon(Icons.event_seat_rounded, color: Color(0xFF2D3748), size: 16),
-                                              const SizedBox(width: 6),
-                                              Text(
-                                                "${camp['seats']}",
-                                                style: const TextStyle(
-                                                  fontSize: 14,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Color(0xFF2D3748),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    
-                                    const SizedBox(height: 15),
-                                    
-                                    // Action buttons
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: ElevatedButton(
-                                            onPressed: () {
-                                              ScaffoldMessenger.of(context).showSnackBar(
-                                                SnackBar(
-                                                  content: Text("✅ Successfully registered for ${camp['name']}!"),
-                                                  backgroundColor: const Color(0xFF6B73FF), // Soft purple
-                                                  behavior: SnackBarBehavior.floating,
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(10),
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: const Color(0xFF6B73FF), // Soft purple
-                                              foregroundColor: Colors.white,
-                                              padding: const EdgeInsets.symmetric(vertical: 12),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(10),
-                                              ),
-                                              elevation: 4,
-                                            ),
-                                            child: Text(
-                                              getTranslation('register_now'),
-                                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
-                                            ),
-                                          ),
-                                        ),
-                                        
-                                        const SizedBox(width: 10),
-                                        
-                                        Expanded(
-                                          child: OutlinedButton.icon(
-                                            onPressed: () => _openGoogleMaps(context, camp['location'], camp['coordinates']),
-                                            icon: const Icon(Icons.directions_rounded, size: 18),
-                                            label: Text(
-                                              getTranslation('get_directions'),
-                                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                                            ),
-                                            style: OutlinedButton.styleFrom(
-                                              foregroundColor: const Color(0xFF6B73FF), // Soft purple
-                                              side: const BorderSide(color: Color(0xFF6B73FF), width: 2),
-                                              padding: const EdgeInsets.symmetric(vertical: 12),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(10),
-                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
+            ],
+          ),
+          
+          const SizedBox(height: 12),
+          
+          // Camp Info
+          Row(
+            children: [
+              Icon(Icons.calendar_today, color: const Color(0xFF6B73FF), size: 14), // ✅ Primary Blue
+              const SizedBox(width: 4),
+              Text(
+                camp['date'],
+                style: const TextStyle(fontSize: 11, color: Color(0xFF4A5568)), // ✅ Light text
               ),
-            ),
-          ],
-        ),
+              const SizedBox(width: 16),
+              Icon(Icons.access_time, color: const Color(0xFF6B73FF), size: 14),
+              const SizedBox(width: 4),
+              Text(
+                camp['time'],
+                style: const TextStyle(fontSize: 11, color: Color(0xFF4A5568)),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 8),
+          
+          Row(
+            children: [
+              Icon(Icons.people, color: const Color(0xFF6B73FF), size: 14),
+              const SizedBox(width: 4),
+              Text(
+                "${camp['seats']} ${getTranslation('seats_available')}",
+                style: const TextStyle(fontSize: 11, color: Color(0xFF4A5568)),
+              ),
+              const SizedBox(width: 16),
+              Icon(Icons.star, color: const Color(0xFF6B73FF), size: 14),
+              const SizedBox(width: 4),
+              Text(
+                "${camp['rating']}",
+                style: const TextStyle(fontSize: 11, color: Color(0xFF4A5568)),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 8),
+          
+          Text(
+            "📍 ${camp['address']}",
+            style: const TextStyle(fontSize: 10, color: Color(0xFF8B93A6)), // ✅ Medium text
+          ),
+          
+          const SizedBox(height: 12),
+          
+          // Action Buttons
+          Row(
+            children: [
+              // ✅ UPDATED: Book Now Button (was Register Now)
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: () => _showDateSelection(context, camp),
+                  icon: const Icon(Icons.book_online, size: 14),
+                  label: Text(getTranslation('book_now'), style: const TextStyle(fontSize: 11)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF6B73FF), // ✅ Primary Blue
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+              ),
+              
+              const SizedBox(width: 8),
+              
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _openGoogleMaps(context, camp['location'], camp['coordinates']),
+                  icon: const Icon(Icons.directions, size: 14),
+                  label: Text(getTranslation('get_directions'), style: const TextStyle(fontSize: 11)),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF6B73FF), // ✅ Primary Blue
+                    side: const BorderSide(color: Color(0xFF6B73FF)),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'healthDetails.dart'; // ✅ Added import for healthDetails
 
 class SchemesPage extends StatefulWidget {
   final String language;
-  
   const SchemesPage({super.key, required this.language});
-
   @override
   State<SchemesPage> createState() => _SchemesPageState();
 }
@@ -15,7 +14,7 @@ class _SchemesPageState extends State<SchemesPage> with TickerProviderStateMixin
   String selectedSchemeFilter = 'all';
   String selectedDistanceFilter = 'all';
   late AnimationController _animationController;
-  
+
   final List<Map<String, dynamic>> hospitals = [
     {
       'name': 'AIIMS Kerala',
@@ -32,6 +31,7 @@ class _SchemesPageState extends State<SchemesPage> with TickerProviderStateMixin
       'coordinates': '10.0889, 76.3394',
       'contact': '+91 484 2555000',
       'timing': '24/7 Emergency | OPD: 8AM-6PM',
+      'eligible': true, // ✅ Added eligibility status
     },
     {
       'name': 'Government Medical College',
@@ -47,6 +47,7 @@ class _SchemesPageState extends State<SchemesPage> with TickerProviderStateMixin
       'coordinates': '8.5137, 76.9471',
       'contact': '+91 471 2528300',
       'timing': '24/7 Emergency | OPD: 9AM-5PM',
+      'eligible': true,
     },
     {
       'name': 'Kerala Institute of Medical Sciences',
@@ -63,6 +64,7 @@ class _SchemesPageState extends State<SchemesPage> with TickerProviderStateMixin
       'coordinates': '8.4380, 76.9490',
       'contact': '+91 471 3041000',
       'timing': '24/7 All Services',
+      'eligible': false, // ✅ Some hospitals not eligible
     },
     {
       'name': 'Amrita Institute of Medical Sciences',
@@ -78,6 +80,7 @@ class _SchemesPageState extends State<SchemesPage> with TickerProviderStateMixin
       'coordinates': '10.0418, 76.3498',
       'contact': '+91 484 2851234',
       'timing': '24/7 Emergency | OPD: 8AM-8PM',
+      'eligible': true,
     },
     {
       'name': 'Rajiv Gandhi Centre for Biotechnology',
@@ -93,6 +96,7 @@ class _SchemesPageState extends State<SchemesPage> with TickerProviderStateMixin
       'coordinates': '8.5067, 76.9537',
       'contact': '+91 471 2341716',
       'timing': 'Mon-Fri: 9AM-5PM | Sat: 9AM-1PM',
+      'eligible': true,
     },
     {
       'name': 'Specialists Hospital',
@@ -109,6 +113,7 @@ class _SchemesPageState extends State<SchemesPage> with TickerProviderStateMixin
       'coordinates': '11.2588, 75.7804',
       'contact': '+91 495 2720000',
       'timing': '24/7 All Services',
+      'eligible': false,
     },
   ];
 
@@ -139,7 +144,7 @@ class _SchemesPageState extends State<SchemesPage> with TickerProviderStateMixin
     },
     'empanelled_hospitals': {
       'hindi': 'सूचीबद्ध अस्पताल',
-      'tamil': 'பட்டியலிடப்பட்ட மருத்துவமனைகள்',
+      'tamil': 'பட்டியলிடப्पट্ট मருत্துवमनैকள्',
       'telugu': 'జాబితా చేయబడిన ఆసుపత్రులు',
       'bengali': 'তালিকাভুক্ত হাসপাতাল',
       'gujarati': 'સૂચિબદ્ધ હોસ્પિટલો',
@@ -147,7 +152,7 @@ class _SchemesPageState extends State<SchemesPage> with TickerProviderStateMixin
     },
     'get_directions': {
       'hindi': 'दिशा-निर्देश पाएं',
-      'tamil': 'திசைகளைப் பெறுங்கள்',
+      'tamil': 'திসैகळैப् পেড়ুং्गळ्',
       'telugu': 'దిశలను పొందండి',
       'bengali': 'দিকনির্দেশ পান',
       'gujarati': 'દિશાઓ મેળવો',
@@ -155,7 +160,7 @@ class _SchemesPageState extends State<SchemesPage> with TickerProviderStateMixin
     },
     'check_eligibility': {
       'hindi': 'पात्रता जांचें',
-      'tamil': 'தகுதியைச் சரிபார்க்கவும்',
+      'tamil': 'தकুতिযैच् சরिপার्क्कवुম्',
       'telugu': 'అర్హతను తనిఖీ చేయండి',
       'bengali': 'যোগ্যতা পরীক্ষা করুন',
       'gujarati': 'પાત્રતા તપાસો',
@@ -163,40 +168,40 @@ class _SchemesPageState extends State<SchemesPage> with TickerProviderStateMixin
     },
     'savings_info': {
       'hindi': 'बचत की जानकारी',
-      'tamil': 'சேமிப்பு தகவல்',
-      'telugu': 'పొదుపు సమాచారం',
+      'tamil': 'சেমিপ্পু तकবল्',
+      'telugu': 'పొదుপు সমাচারం',
       'bengali': 'সঞ্চয়ের তথ্য',
       'gujarati': 'બચત માહિતી',
       'marathi': 'बचत माहिती',
     },
     'filter_by_scheme': {
       'hindi': 'योजना के अनुसार फिल्टर',
-      'tamil': 'திட்டத்தின் அடிப்படையில் வடிகட்டு',
-      'telugu': 'పథకం ద్వారా ఫిల్టర్',
+      'tamil': 'திட्टत्तিन् অডিप্পডैযিল् वडिকট्टு',
+      'telugu': 'పథকం ద్వారా ఫిల్టర్',
       'bengali': 'প্রকল্প অনুযায়ী ফিল্টার',
-      'gujarati': 'યોજના પ્રમાણે ફિલ્ટર',
+      'gujarati': 'યોજના પ્રमाણે ફિল্ટર',
       'marathi': 'योजनेनुसार फिल्टर',
     },
     'filter_by_distance': {
       'hindi': 'दूरी के अनुसार फिल्टर',
-      'tamil': 'தூரத்தின் அடிப்படையில் வடிகட்டு',
+      'tamil': 'তূরত্তिন् অডিপ্পডैযিল् વডিકট্টু',
       'telugu': 'దూరం ద్వారా ఫిల్టర్',
       'bengali': 'দূরত্ব অনুযায়ী ফিল্টার',
-      'gujarati': 'અંતર પ્રમાણે ફિલ્ટર',
+      'gujarati': 'અંતર પ્રमाણે ફિল্ટર',
       'marathi': 'अंतरानुसार फिल्टर',
     },
     'specialties': {
       'hindi': 'विशेषताएं',
-      'tamil': 'சிறப்புகள்',
-      'telugu': 'ప్రత్యేకతలు',
+      'tamil': 'সিറপ্পুকळ্',
+      'telugu': 'ప్రత्यেকতলు',
       'bengali': 'বিশেষত্ব',
       'gujarati': 'વિશેષતાઓ',
       'marathi': 'वैशिष्ट्ये',
     },
     'distance_away': {
       'hindi': 'दूरी',
-      'tamil': 'தூரம்',
-      'telugu': 'దూరం',
+      'tamil': 'তূরম্',
+      'telugu': 'దూরం',
       'bengali': 'দূরত্ব',
       'gujarati': 'અંતર',
       'marathi': 'अंतर',
@@ -229,889 +234,706 @@ class _SchemesPageState extends State<SchemesPage> with TickerProviderStateMixin
     return filtered;
   }
 
-  Future<void> _openGoogleMaps(BuildContext context, String destination, String coordinates) async {
-    try {
-      Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
-      final url = "https://www.google.com/maps/dir/?api=1&origin=${position.latitude},${position.longitude}&destination=$coordinates&travelmode=driving";
-      
-      if (await canLaunchUrl(Uri.parse(url))) {
-        await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-      } else {
-        throw 'Could not launch Google Maps';
-      }
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("Could not open Google Maps: $e"),
-          backgroundColor: const Color(0xFF6B73FF), // Updated to pastel purple
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+  // ✅ ADDED: Show scheme benefits popup
+  void _showSchemeBenefits(String scheme) {
+    String benefits = '';
+    if (scheme == 'PM-JAY') {
+      benefits = '• ₹5 Lakh annual family coverage\n• Cashless treatment\n• Secondary and tertiary hospitalization\n• Pre-existing diseases covered\n• No age limit\n• Transportation allowance up to ₹1000\n• 1,393 medical packages covered\n• Free medicines and diagnostics';
+    } else if (scheme == 'AWAZ') {
+      benefits = '• ₹15,000 annual health coverage\n• ₹2 Lakh accident insurance\n• Maternity benefits\n• Occupational health support\n• Emergency medical assistance\n• Free health checkups\n• Medicine subsidy\n• Workplace injury coverage';
     }
-  }
 
-  void _showHospitalDetails(BuildContext context, Map<String, dynamic> hospital) {
-    showModalBottomSheet(
+    showDialog(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        height: MediaQuery.of(context).size.height * 0.85,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Colors.white, Color(0xFFF8F9FA)], // Updated to soft pearl
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(
+            '$scheme Benefits',
+            style: const TextStyle(color: Color(0xFF2D3748), fontWeight: FontWeight.bold),
           ),
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(25),
-            topRight: Radius.circular(25),
+          content: Text(
+            benefits,
+            style: const TextStyle(color: Color(0xFF4A5568), fontSize: 14),
           ),
-        ),
-        child: Column(
-          children: [
-            // Handle bar
-            Container(
-              margin: const EdgeInsets.only(top: 12),
-              width: 50,
-              height: 5,
-              decoration: BoxDecoration(
-                color: const Color(0xFFDDCDFF).withOpacity(0.5), // Soft lavender handle
-                borderRadius: BorderRadius.circular(3),
-              ),
-            ),
-            
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Header with rating
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            hospital['name'],
-                            style: const TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFF6B73FF), // Soft purple-blue
-                            ),
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF9DF0B3), Color(0xFFBBF0F8)], // Mint-blue gradient
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.star, color: Color(0xFF2D3748), size: 16),
-                              const SizedBox(width: 4),
-                              Text(
-                                hospital['rating'].toString(),
-                                style: const TextStyle(
-                                  color: Color(0xFF2D3748),
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    
-                    const SizedBox(height: 20),
-                    
-                    // Info cards
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFF8F9FA), Color(0xFFBBF0F8)], // Soft pearl to arctic blue
-                        ),
-                        borderRadius: BorderRadius.circular(15),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFFBBF0F8).withOpacity(0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        children: [
-                          _buildInfoRow(Icons.location_on_rounded, "Location", hospital['address']),
-                          const Divider(height: 20, color: Color(0xFFDDCDFF)),
-                          _buildInfoRow(Icons.access_time_rounded, "Timings", hospital['timing']),
-                          const Divider(height: 20, color: Color(0xFFDDCDFF)),
-                          _buildInfoRow(Icons.phone_rounded, "Contact", hospital['contact']),
-                          const Divider(height: 20, color: Color(0xFFDDCDFF)),
-                          _buildInfoRow(Icons.directions_car_rounded, getTranslation('distance_away'), "${hospital['distance']} km away"),
-                        ],
-                      ),
-                    ),
-                    
-                    const SizedBox(height: 25),
-                    
-                    // Schemes coverage
-                    Text(
-                      getTranslation('savings_info'),
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF6B73FF), // Soft purple-blue
-                      ),
-                    ),
-                    
-                    const SizedBox(height: 15),
-                    
-                    ...hospital['schemes'].map<Widget>((scheme) => Container(
-                      margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: scheme == 'PM-JAY' 
-                            ? [const Color(0xFF9DF0B3), const Color(0xFFBBF0F8)] // Mint-blue for PM-JAY
-                            : [const Color(0xFFF8BBD0), const Color(0xFFDDCDFF)], // Pink-lavender for AWAZ
-                        ),
-                        borderRadius: BorderRadius.circular(15),
-                        boxShadow: [
-                          BoxShadow(
-                            color: (scheme == 'PM-JAY' ? const Color(0xFF9DF0B3) : const Color(0xFFF8BBD0)).withOpacity(0.3),
-                            blurRadius: 12,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.7),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Icon(
-                                  scheme == 'PM-JAY' ? Icons.health_and_safety_rounded : Icons.work_rounded,
-                                  color: const Color(0xFF2D3748),
-                                  size: 20,
-                                ),
-                              ),
-                              const SizedBox(width: 15),
-                              Expanded(
-                                child: Text(
-                                  scheme,
-                                  style: const TextStyle(
-                                    color: Color(0xFF2D3748),
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          
-                          const SizedBox(height: 12),
-                          
-                          Text(
-                            hospital['savings'][scheme],
-                            style: const TextStyle(
-                              color: Color(0xFF2D3748),
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    )).toList(),
-                    
-                    const SizedBox(height: 25),
-                    
-                    // Specialties
-                    Text(
-                      getTranslation('specialties'),
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF6B73FF), // Soft purple-blue
-                      ),
-                    ),
-                    
-                    const SizedBox(height: 15),
-                    
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: hospital['specialties'].map<Widget>((specialty) => Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFDDCDFF), Color(0xFFF8BBD0)], // Lavender-pink gradient
-                          ),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Text(
-                          specialty,
-                          style: const TextStyle(
-                            color: Color(0xFF2D3748),
-                            fontWeight: FontWeight.w600,
-                            fontSize: 12,
-                          ),
-                        ),
-                      )).toList(),
-                    ),
-                    
-                    const SizedBox(height: 30),
-                    
-                    // Action buttons
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: () {
-                              Navigator.pop(context);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text("✅ Checking eligibility for ${hospital['name']}..."),
-                                  backgroundColor: const Color(0xFF6B73FF), // Soft purple
-                                  behavior: SnackBarBehavior.floating,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                              );
-                            },
-                            icon: const Icon(Icons.verified_user_rounded),
-                            label: Text(getTranslation('check_eligibility')),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF6B73FF), // Soft purple
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              elevation: 8,
-                            ),
-                          ),
-                        ),
-                        
-                        const SizedBox(width: 15),
-                        
-                        Expanded(
-                          child: OutlinedButton.icon(
-                            onPressed: () {
-                              Navigator.pop(context);
-                              _openGoogleMaps(context, hospital['location'], hospital['coordinates']);
-                            },
-                            icon: const Icon(Icons.directions_rounded),
-                            label: Text(getTranslation('get_directions')),
-                            style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF6B73FF), // Soft purple
-                              side: const BorderSide(color: Color(0xFF6B73FF), width: 2),
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Close', style: TextStyle(color: Color(0xFF6B73FF))),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfoRow(IconData icon, String label, String value) {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF6B73FF), Color(0xFF8B93A6)], // Soft purple-gray
-            ),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(icon, color: Colors.white, size: 18),
-        ),
-        const SizedBox(width: 15),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: Color(0xFF8B93A6), // Soft gray-blue
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Color(0xFF2D3748),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA), // Soft pearl background
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Custom App Bar
-            Container(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFDDCDFF), Color(0xFFF8BBD0)], // Lavender-pink
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFFDDCDFF).withOpacity(0.3),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.arrow_back_ios_rounded,
-                        color: Color(0xFF2D3748),
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                  
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        getTranslation('health_schemes'),
-                        style: const TextStyle(
-                          color: Color(0xFF6B73FF), // Soft purple-blue
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-                  
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF9DF0B3), Color(0xFFBBF0F8)], // Mint-blue
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF9DF0B3).withOpacity(0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Text(
-                      "${filteredHospitals.length}",
-                      style: const TextStyle(
-                        color: Color(0xFF2D3748),
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+      backgroundColor: const Color(0xFFF8F9FA),
+      body: Container(
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage('assets/images/Rajagiri_Hospital_Kerala.jpg'),
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.white.withOpacity(0.9),
+                Colors.white.withOpacity(0.95),
+              ],
             ),
-            
-            // Scheme info cards
-            Container(
-              margin: const EdgeInsets.all(20),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF9DF0B3), Color(0xFFBBF0F8)], // Mint-blue for PM-JAY
-                        ),
-                        borderRadius: BorderRadius.circular(15),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF9DF0B3).withOpacity(0.3),
-                            blurRadius: 12,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
+          ),
+          child: SafeArea(
+            child: Column(
+              children: [
+                // Navigation Header
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black12,
+                        blurRadius: 4,
+                        offset: Offset(0, 2),
                       ),
-                      child: Column(
-                        children: [
-                          const Icon(Icons.health_and_safety_rounded, color: Color(0xFF2D3748), size: 32),
-                          const SizedBox(height: 8),
-                          const Text(
-                            "PM-JAY",
-                            style: TextStyle(
-                              color: Color(0xFF2D3748),
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          const Text(
-                            "₹5L Coverage",
-                            style: TextStyle(
-                              color: Color(0xFF4A5568),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    ],
                   ),
-                  
-                  const SizedBox(width: 15),
-                  
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFF8BBD0), Color(0xFFDDCDFF)], // Pink-lavender for AWAZ
-                        ),
-                        borderRadius: BorderRadius.circular(15),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFFF8BBD0).withOpacity(0.3),
-                            blurRadius: 12,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        children: [
-                          const Icon(Icons.work_rounded, color: Color(0xFF2D3748), size: 32),
-                          const SizedBox(height: 8),
-                          const Text(
-                            "AWAZ",
-                            style: TextStyle(
-                              color: Color(0xFF2D3748),
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          const Text(
-                            "Migrant Workers",
-                            style: TextStyle(
-                              color: Color(0xFF4A5568),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            
-            // Filters
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 20),
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFFBBF0F8).withOpacity(0.2),
-                    blurRadius: 20,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  Row(
+                  child: Row(
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              getTranslation('filter_by_scheme'),
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF6B73FF), // Soft purple-blue
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFBBF0F8),
+                            borderRadius: BorderRadius.circular(8),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black12,
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
                               ),
-                            ),
-                            const SizedBox(height: 8),
-                            DropdownButtonFormField<String>(
-                              value: selectedSchemeFilter,
-                              decoration: InputDecoration(
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: const BorderSide(color: Color(0xFFDDCDFF)),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: const BorderSide(color: Color(0xFF6B73FF), width: 2),
-                                ),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                              ),
-                              items: const [
-                                DropdownMenuItem(value: 'all', child: Text('All Schemes')),
-                                DropdownMenuItem(value: 'PM-JAY', child: Text('PM-JAY Only')),
-                                DropdownMenuItem(value: 'AWAZ', child: Text('AWAZ Only')),
-                              ],
-                              onChanged: (value) {
-                                setState(() {
-                                  selectedSchemeFilter = value!;
-                                });
-                              },
-                            ),
-                          ],
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.arrow_back_ios_rounded,
+                            color: Color(0xFF6B73FF),
+                            size: 20,
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 15),
+                      
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              getTranslation('filter_by_distance'),
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF6B73FF), // Soft purple-blue
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            DropdownButtonFormField<String>(
-                              value: selectedDistanceFilter,
-                              decoration: InputDecoration(
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: const BorderSide(color: Color(0xFFDDCDFF)),
+                        child: Center(
+                          child: Column(
+                            children: [
+                              Text(
+                                getTranslation('health_schemes'),
+                                style: const TextStyle(
+                                  color: Color(0xFF2D3748),
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
                                 ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  borderSide: const BorderSide(color: Color(0xFF6B73FF), width: 2),
-                                ),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                               ),
-                              items: const [
-                                DropdownMenuItem(value: 'all', child: Text('All Distances')),
-                                DropdownMenuItem(value: 'nearby', child: Text('≤ 5 km (Nearby)')),
-                                DropdownMenuItem(value: 'moderate', child: Text('5-15 km (Moderate)')),
-                                DropdownMenuItem(value: 'far', child: Text('> 15 km (Far)')),
-                              ],
-                              onChanged: (value) {
-                                setState(() {
-                                  selectedDistanceFilter = value!;
-                                });
-                              },
-                            ),
-                          ],
+                              const SizedBox(height: 4),
+                              Text(
+                                getTranslation('empanelled_hospitals'),
+                                style: const TextStyle(
+                                  color: Color(0xFF8B93A6),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      
+                      // ✅ ADDED: Profile Icon
+                      GestureDetector(
+                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => HealthDetailsPage(language: widget.language))),
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFBBF0F8),
+                            borderRadius: BorderRadius.circular(8),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black12,
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.account_circle_outlined,
+                            color: Color(0xFF6B73FF),
+                            size: 20,
+                          ),
                         ),
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-            
-            const SizedBox(height: 20),
-            
-            // Hospitals list
-            Expanded(
-              child: AnimatedBuilder(
-                animation: _animationController,
-                builder: (context, child) {
-                  return ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    itemCount: filteredHospitals.length,
-                    itemBuilder: (context, index) {
-                      final hospital = filteredHospitals[index];
-                      final animation = Tween<double>(begin: 0.0, end: 1.0).animate(
-                        CurvedAnimation(
-                          parent: _animationController,
-                          curve: Interval(
-                            index * 0.1,
-                            1.0,
-                            curve: Curves.easeOutBack,
-                          ),
-                        ),
-                      );
-                      
-                      return Transform.scale(
-                        scale: animation.value,
-                        child: Opacity(
-                          opacity: animation.value,
-                          child: GestureDetector(
-                            onTap: () => _showHospitalDetails(context, hospital),
-                            child: Container(
-                              margin: const EdgeInsets.only(bottom: 20),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xFFBBF0F8).withOpacity(0.2),
-                                    blurRadius: 20,
-                                    offset: const Offset(0, 8),
-                                  ),
-                                ],
+                ),
+                
+                // ✅ SCHEME CARDS - LIGHT PASTEL COLORS + CLICKABLE
+                Container(
+                  margin: const EdgeInsets.all(20),
+                  child: Row(
+                    children: [
+                      // PM-JAY Card - Light Pastel Green
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => _showSchemeBenefits('PM-JAY'), // ✅ Made clickable
+                          child: Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFFA7F3D0), Color(0xFFBBF7D0)], // ✅ Light pastel green
                               ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(20),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    // Header row
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              Text(
-                                                hospital['name'],
-                                                style: const TextStyle(
-                                                  fontSize: 18,
-                                                  fontWeight: FontWeight.w900,
-                                                  color: Color(0xFF6B73FF), // Soft purple-blue
-                                                ),
-                                              ),
-                                              const SizedBox(height: 4),
-                                              Text(
-                                                hospital['location'],
-                                                style: const TextStyle(
-                                                  fontSize: 14,
-                                                  color: Color(0xFF8B93A6), // Soft gray-blue
-                                                  fontWeight: FontWeight.w500,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        
-                                        Column(
-                                          crossAxisAlignment: CrossAxisAlignment.end,
-                                          children: [
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                              decoration: BoxDecoration(
-                                                gradient: const LinearGradient(
-                                                  colors: [Color(0xFF9DF0B3), Color(0xFFBBF0F8)], // Mint-blue
-                                                ),
-                                                borderRadius: BorderRadius.circular(15),
-                                              ),
-                                              child: Text(
-                                                "${hospital['distance']} km",
-                                                style: const TextStyle(
-                                                  color: Color(0xFF2D3748),
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                const Icon(Icons.star, color: Color(0xFFED8936), size: 16),
-                                                const SizedBox(width: 2),
-                                                Text(
-                                                  hospital['rating'].toString(),
-                                                  style: const TextStyle(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.bold,
-                                                    color: Color(0xFF8B93A6), // Soft gray-blue
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                    
-                                    const SizedBox(height: 15),
-                                    
-                                    // Schemes badges
-                                    Row(
-                                      children: [
-                                        ...hospital['schemes'].map<Widget>((scheme) => Container(
-                                          margin: const EdgeInsets.only(right: 10),
-                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                          decoration: BoxDecoration(
-                                            gradient: LinearGradient(
-                                              colors: scheme == 'PM-JAY' 
-                                                ? [const Color(0xFF9DF0B3), const Color(0xFFBBF0F8)] // Mint-blue for PM-JAY
-                                                : [const Color(0xFFF8BBD0), const Color(0xFFDDCDFF)], // Pink-lavender for AWAZ
-                                            ),
-                                            borderRadius: BorderRadius.circular(15),
-                                          ),
-                                          child: Text(
-                                            scheme,
-                                            style: const TextStyle(
-                                              color: Color(0xFF2D3748),
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                        )).toList(),
-                                      ],
-                                    ),
-                                    
-                                    const SizedBox(height: 15),
-                                    
-                                    // Savings info
-                                    Container(
-                                      padding: const EdgeInsets.all(12),
-                                      decoration: BoxDecoration(
-                                        gradient: const LinearGradient(
-                                          colors: [Color(0xFFF8F9FA), Color(0xFFDDCDFF)], // Pearl to lavender
-                                        ),
-                                        borderRadius: BorderRadius.circular(10),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: const Color(0xFFDDCDFF).withOpacity(0.3),
-                                            blurRadius: 4,
-                                            offset: const Offset(0, 2),
-                                          ),
-                                        ],
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          const Icon(Icons.savings_rounded, color: Color(0xFF6B73FF), size: 18),
-                                          const SizedBox(width: 10),
-                                          Expanded(
-                                            child: Text(
-                                              hospital['schemes'].length > 1 
-                                                ? "Up to ₹5L coverage + Worker benefits"
-                                                : hospital['savings'][hospital['schemes'][0]],
-                                              style: const TextStyle(
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w600,
-                                                color: Color(0xFF2D3748),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    
-                                    const SizedBox(height: 15),
-                                    
-                                    // Action buttons
-                                    Row(
-                                      children: [
-                                        Expanded(
-                                          child: ElevatedButton(
-                                            onPressed: () {
-                                              ScaffoldMessenger.of(context).showSnackBar(
-                                                SnackBar(
-                                                  content: Text("✅ Checking eligibility for ${hospital['name']}..."),
-                                                  backgroundColor: const Color(0xFF6B73FF), // Soft purple
-                                                  behavior: SnackBarBehavior.floating,
-                                                  shape: RoundedRectangleBorder(
-                                                    borderRadius: BorderRadius.circular(10),
-                                                  ),
-                                                ),
-                                              );
-                                            },
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor: const Color(0xFF6B73FF), // Soft purple
-                                              foregroundColor: Colors.white,
-                                              padding: const EdgeInsets.symmetric(vertical: 12),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(10),
-                                              ),
-                                              elevation: 4,
-                                            ),
-                                            child: Text(
-                                              getTranslation('check_eligibility'),
-                                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                                            ),
-                                          ),
-                                        ),
-                                        
-                                        const SizedBox(width: 10),
-                                        
-                                        Expanded(
-                                          child: OutlinedButton.icon(
-                                            onPressed: () => _openGoogleMaps(context, hospital['location'], hospital['coordinates']),
-                                            icon: const Icon(Icons.directions_rounded, size: 16),
-                                            label: Text(
-                                              getTranslation('get_directions'),
-                                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                                            ),
-                                            style: OutlinedButton.styleFrom(
-                                              foregroundColor: const Color(0xFF6B73FF), // Soft purple
-                                              side: const BorderSide(color: Color(0xFF6B73FF), width: 2),
-                                              padding: const EdgeInsets.symmetric(vertical: 12),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius: BorderRadius.circular(10),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFFA7F3D0).withOpacity(0.2), // ✅ Softer shadow
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 6),
                                 ),
-                              ),
+                              ],
+                            ),
+                            child: Column(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.3),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Icon(
+                                    Icons.security,
+                                    color: Color(0xFF059669), // ✅ Darker green icon
+                                    size: 28,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                const Text(
+                                  "PM-JAY",
+                                  style: TextStyle(
+                                    color: Color(0xFF065F46), // ✅ Dark green text
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                const Text(
+                                  "₹5L Coverage\nCashless Treatment",
+                                  style: TextStyle(
+                                    color: Color(0xFF047857), // ✅ Medium green text
+                                    fontSize: 12,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
                             ),
                           ),
                         ),
+                      ),
+                      
+                      const SizedBox(width: 16),
+                      
+                      // AWAZ Card - Light Pastel Pink
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => _showSchemeBenefits('AWAZ'), // ✅ Made clickable
+                          child: Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFFFCE7F6), Color(0xFFFDF4FF)], // ✅ Light pastel pink
+                              ),
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFFFCE7F6).withOpacity(0.2), // ✅ Softer shadow
+                                  blurRadius: 12,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.3),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Icon(
+                                    Icons.work,
+                                    color: Color(0xFFBE185D), // ✅ Darker pink icon
+                                    size: 28,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                const Text(
+                                  "AWAZ",
+                                  style: TextStyle(
+                                    color: Color(0xFF9F1239), // ✅ Dark pink text
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                const Text(
+                                  "Migrant Workers\nAccident Cover",
+                                  style: TextStyle(
+                                    color: Color(0xFFBE185D), // ✅ Medium pink text
+                                    fontSize: 12,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                
+                // Filter Section
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFBBF0F8).withOpacity(0.3),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _buildFilterDropdown(
+                          title: getTranslation('filter_by_scheme'),
+                          currentValue: selectedSchemeFilter,
+                          items: ['all', 'PM-JAY', 'AWAZ'],
+                          onChanged: (String? newValue) {
+                            setState(() {
+                              selectedSchemeFilter = newValue!;
+                            });
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _buildFilterDropdown(
+                          title: getTranslation('filter_by_distance'),
+                          currentValue: selectedDistanceFilter,
+                          items: ['all', 'nearby', 'moderate', 'far'],
+                          onChanged: (String? newValue) {
+                            setState(() {
+                              selectedDistanceFilter = newValue!;
+                            });
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                
+                // Hospital Cards List
+                Expanded(
+                  child: AnimatedBuilder(
+                    animation: _animationController,
+                    builder: (context, child) {
+                      return ListView.builder(
+                        padding: const EdgeInsets.all(20),
+                        itemCount: filteredHospitals.length,
+                        itemBuilder: (context, index) {
+                          final hospital = filteredHospitals[index];
+                          
+                          return SlideTransition(
+                            position: Tween<Offset>(
+                              begin: const Offset(1.0, 0.0),
+                              end: Offset.zero,
+                            ).animate(
+                              CurvedAnimation(
+                                parent: _animationController,
+                                curve: Interval(
+                                  index * 0.1,
+                                  1.0,
+                                  curve: Curves.easeOutBack,
+                                ),
+                              ),
+                            ),
+                            child: _buildHospitalCard(hospital),
+                          );
+                        },
                       );
                     },
-                  );
-                },
-              ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
+  }
+
+  Widget _buildFilterDropdown({
+    required String title,
+    required String currentValue,
+    required List<String> items,
+    required void Function(String?) onChanged,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            color: Color(0xFF4A5568),
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          value: currentValue,
+          decoration: InputDecoration(
+            border: OutlineInputBorder(
+              borderSide: BorderSide(color: const Color(0xFFBBF0F8)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: const Color(0xFFBBF0F8)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: const Color(0xFF6B73FF)),
+            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            isDense: true,
+          ),
+          items: items.map((String item) {
+            return DropdownMenuItem<String>(
+              value: item,
+              child: Text(
+                item.toUpperCase(),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Color(0xFF2D3748),
+                ),
+              ),
+            );
+          }).toList(),
+          onChanged: onChanged,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildHospitalCard(Map<String, dynamic> hospital) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFBBF0F8).withOpacity(0.2),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Hospital Header
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      hospital['name'],
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF2D3748),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      hospital['location'],
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF8B93A6),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFBBF0F8),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  "${hospital['distance']}km ${getTranslation('distance_away')}",
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: Color(0xFF6B73FF),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 12),
+          
+          // Scheme Tags
+          Wrap(
+            spacing: 8,
+            children: (hospital['schemes'] as List<String>).map((scheme) {
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFBBF0F8),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  scheme,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: Color(0xFF6B73FF),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+          
+          const SizedBox(height: 8),
+          
+          // Savings Info
+          Text(
+            "${getTranslation('savings_info')}: ${hospital['savings'].values.join(', ')}",
+            style: const TextStyle(
+              fontSize: 11,
+              color: Color(0xFF4A5568),
+            ),
+          ),
+          
+          const SizedBox(height: 8),
+          
+          // Specialties
+          Text(
+            "${getTranslation('specialties')}: ${(hospital['specialties'] as List<String>).join(', ')}",
+            style: const TextStyle(
+              fontSize: 11,
+              color: Color(0xFF4A5568),
+            ),
+          ),
+          
+          const SizedBox(height: 8),
+          
+          // Rating and Address
+          Row(
+            children: [
+              Icon(Icons.star, color: const Color(0xFF6B73FF), size: 14),
+              const SizedBox(width: 4),
+              Text(
+                "${hospital['rating']}",
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: Color(0xFF4A5568),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  "📍 ${hospital['address']}",
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: Color(0xFF8B93A6),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 12),
+          
+          // Timing Info
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  "🕒 ${hospital['timing']}",
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: Color(0xFF8B93A6),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 12),
+          
+          // ✅ EQUAL WIDTH BUTTONS - Call, Directions, Eligibility Status
+          Row(
+            children: [
+              // Call Button
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: () => _launchUrl("tel:${hospital['contact']}"),
+                  icon: const Icon(Icons.phone, size: 14),
+                  label: const Text("Call", style: TextStyle(fontSize: 11)),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF6B73FF),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+              ),
+              
+              const SizedBox(width: 8),
+              
+              // Get Directions Button
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _launchUrl("https://maps.google.com/?q=${hospital['coordinates']}"),
+                  icon: const Icon(Icons.directions, size: 14),
+                  label: const Text("Directions", style: TextStyle(fontSize: 11)),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFF6B73FF),
+                    side: const BorderSide(color: Color(0xFF6B73FF)),
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                ),
+              ),
+              
+              const SizedBox(width: 8),
+              
+              // ✅ ELIGIBILITY STATUS - NON-CLICKABLE
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  decoration: BoxDecoration(
+                    color: hospital['eligible'] ? const Color(0xFFA7F3D0) : const Color(0xFFFCE7F6), // ✅ Light green/pink based on eligibility
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        hospital['eligible'] ? Icons.check_circle : Icons.cancel,
+                        size: 14,
+                        color: hospital['eligible'] ? const Color(0xFF059669) : const Color(0xFFBE185D), // ✅ Dark green/pink
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        hospital['eligible'] ? "Eligible" : "Not Eligible",
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: hospital['eligible'] ? const Color(0xFF059669) : const Color(0xFFBE185D), // ✅ Dark green/pink
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _getCurrentLocation() async {
+    try {
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Location services are disabled. Please enable location services.'),
+            backgroundColor: Color(0xFF6B73FF),
+          ),
+        );
+        return;
+      }
+
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Location permissions are denied'),
+              backgroundColor: Color(0xFF6B73FF),
+            ),
+          );
+          return;
+        }
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Location permissions are permanently denied, we cannot request permissions.'),
+            backgroundColor: Color(0xFF6B73FF),
+          ),
+        );
+        return;
+      }
+
+      Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+      
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Current location: ${position.latitude}, ${position.longitude}'),
+          backgroundColor: const Color(0xFF6B73FF),
+        ),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error getting location: $e'),
+          backgroundColor: const Color(0xFF6B73FF),
+        ),
+      );
+    }
+  }
+
+  Future<void> _launchUrl(String url) async {
+    final Uri uri = Uri.parse(url);
+    if (!await launchUrl(uri)) {
+      throw Exception('Could not launch $url');
+    }
   }
 }

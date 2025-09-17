@@ -31,6 +31,9 @@ dependencies:
   
   # Material Design icons
   cupertino_icons: ^1.0.8
+  
+  # For storing Aadhar verification and ambassador application status
+  shared_preferences: ^2.2.2
 
 # Development dependencies
 dev_dependencies:
