@@ -8,6 +8,7 @@ import AddPatient from "./pages/doctor/AddPatient";
 import PatientDetails from "./pages/doctor/PatientDetails";
 import Developer from "./devloper";
 import AdminDashboard from "./pages/admin/AdminDashboard";
+import Heatmap from "./pages/doctor/Heatmap";
 
 
 
@@ -41,6 +42,14 @@ function App() {
     </Layout>
   }
 />
+<Route
+          path="/doctor/heatmap"
+          element={
+            <Layout>
+              <Heatmap />
+            </Layout>
+          }
+        />
       <Route path="/dev" element={<Developer />} />
       <Route path="/admindash" element={<AdminDashboard />} />
       </Routes>

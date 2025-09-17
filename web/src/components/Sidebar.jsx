@@ -8,31 +8,33 @@ const DashboardIcon = () => (
     <rect x="13" y="3" width="6" height="16" rx="2" stroke="#1E88E5" strokeWidth="1.5"/>
   </svg>
 );
+const LocationIcon = () => (
+  <svg width="22" height="22" fill="none" viewBox="0 0 22 22">
+    <path
+      d="M11 20s6-6.364 6-10.182C17 6.387 14.313 4 11 4S5 6.387 5 9.818C5 13.636 11 20 11 20Z"
+      stroke="#1E88E5"
+      strokeWidth="1.5"
+      fill="none"
+    />
+    <circle
+      cx="11"
+      cy="10"
+      r="2.5"
+      stroke="#1E88E5"
+      strokeWidth="1.5"
+      fill="none"
+    />
+  </svg>
+);
 const UserIcon = () => (
   <svg width="22" height="22" fill="none" viewBox="0 0 22 22">
-    <circle cx="11" cy="7" r="4" stroke="#666" strokeWidth="1.5" />
-    <path d="M3.5 18c0-3.038 2.462-5.5 5.5-5.5h4c3.038 0 5.5 2.462 5.5 5.5" stroke="#666" strokeWidth="1.5" />
+    <circle cx="11" cy="7" r="4" stroke="#1E88E5" strokeWidth="1.5" />
+    <path d="M3.5 18c0-3.038 2.462-5.5 5.5-5.5h4c3.038 0 5.5 2.462 5.5 5.5" stroke="#1E88E5" strokeWidth="1.5" />
   </svg>
 );
-const CalendarIcon = () => (
-  <svg width="22" height="22" fill="none" viewBox="0 0 22 22">
-    <rect x="3" y="6" width="16" height="13" rx="3" stroke="#666" strokeWidth="1.5" />
-    <path d="M7 3v3M15 3v3" stroke="#666" strokeWidth="1.5" strokeLinecap="round" />
-  </svg>
-);
-const StethoscopeIcon = () => (
-  <svg width="22" height="22" fill="none" viewBox="0 0 22 22">
-    <path d="M6 4v5a5 5 0 0010 0V4" stroke="#666" strokeWidth="1.5" />
-    <circle cx="17" cy="15" r="2" stroke="#666" strokeWidth="1.5" />
-    <path d="M17 17v1a4 4 0 01-8 0v-1" stroke="#666" strokeWidth="1.5" />
-  </svg>
-);
-const PrescriptionIcon = () => (
-  <svg width="22" height="22" fill="none" viewBox="0 0 22 22">
-    <rect x="4" y="4" width="14" height="14" rx="2" stroke="#666" strokeWidth="1.5"/>
-    <path d="M8 8h6M8 12h4" stroke="#666" strokeWidth="1.5" strokeLinecap="round"/>
-  </svg>
-);
+
+
+
 const RecordsIcon = () => (
   <svg width="22" height="22" fill="none" viewBox="0 0 22 22">
     <rect x="4" y="4" width="14" height="14" rx="2" stroke="#666" strokeWidth="1.5"/>
@@ -85,19 +87,13 @@ export default function Sidebar({ open, onClose }) {
             <UserIcon />
             My Patients
           </NavLink>
-          <NavLink to="/doctor/appointments" className="flex items-center gap-3 px-4 py-3 rounded-lg text-[#666] hover:bg-[#F5F5F5] font-semibold text-base">
-            <CalendarIcon />
-            Appointments
-          </NavLink>
-          <NavLink to="/doctor/consultations" className="flex items-center gap-3 px-4 py-3 rounded-lg text-[#666] hover:bg-[#F5F5F5] font-semibold text-base">
-            <StethoscopeIcon />
-            Consultations
-          </NavLink>
+        
+          <NavLink to="/doctor/heatmap" className="flex items-center gap-3 px-4 py-3 rounded-lg text-[#666] hover:bg-[#F5F5F5] font-semibold text-base">
+  <LocationIcon />
+  Heat Map
+</NavLink>
           
-          <NavLink to="/doctor/profile" className="flex items-center gap-3 px-4 py-3 rounded-lg text-[#666] hover:bg-[#F5F5F5] font-semibold text-base">
-            <ProfileIcon />
-            My Profile
-          </NavLink>
+          
         </nav>
       </div>
     </aside>

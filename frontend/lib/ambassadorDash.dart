@@ -69,125 +69,6 @@ class _AmbassadorDashboardState extends State<AmbassadorDashboard> with TickerPr
     super.dispose();
   }
 
-  Map<String, Map<String, String>> get translations => {
-    'dashboard': {
-      'hindi': 'डैशबोर्ड',
-      'tamil': 'டॅশবোর्ড',
-      'telugu': 'డాష్‌బోర్డ్',
-      'bengali': 'ড্যাশবোর্ড',
-      'gujarati': 'ડેશબોર્ડ',
-      'marathi': 'डॅशबोर्ड',
-    },
-    'overview': {
-      'hindi': 'सामान्य दृश्य',
-      'tamil': 'பொতुদর্শন',
-      'telugu': 'సాధారణ వీక్షణ',
-      'bengali': 'সাধারণ দৃশ্য',
-      'gujarati': 'સામાન્ય દૃશ્ય',
-      'marathi': 'सामान्य दृश्य',
-    },
-    'tasks': {
-      'hindi': 'कार्य',
-      'tamil': 'कार্য',
-      'telugu': 'పనులు',
-      'bengali': 'কাজ',
-      'gujarati': 'કાર્યો',
-      'marathi': 'कार्य',
-    },
-    'earnings': {
-      'hindi': 'कमाई',
-      'tamil': 'সামাদিकम্',
-      'telugu': 'సంపాదన',
-      'bengali': 'আয়',
-      'gujarati': 'કમાણી',
-      'marathi': 'कमाई',
-    },
-    'referrals': {
-      'hindi': 'रेफरल',
-      'tamil': 'রেফারल',
-      'telugu': 'రెఫరల్లు',
-      'bengali': 'রেফারেল',
-      'gujarati': 'રેફરલ',
-      'marathi': 'रेफरल',
-    },
-    'total_earnings': {
-      'hindi': 'कुल कमाई',
-      'tamil': 'মুত্তুম্ সামাদিকম্',
-      'telugu': 'మొత్తం సంపాదన',
-      'bengali': 'মোট আয়',
-      'gujarati': 'કુલ કમાણી',
-      'marathi': 'एकूण कमाई',
-    },
-    'completed_tasks': {
-      'hindi': 'पूर्ण कार्य',
-      'tamil': 'মুদিন্ত কार্যম্',
-      'telugu': 'పూర్తి చేసిన పనులు',
-      'bengali': 'সম্পূর্ণ কাজ',
-      'gujarati': 'પૂર્ણ કાર્યો',
-      'marathi': 'पूर्ण कार्य',
-    },
-    'pending_tasks': {
-      'hindi': 'लंबित कार्य',
-      'tamil': 'নিলम্বিত কার্য',
-      'telugu': 'పెండింగ్ పనులు',
-      'bengali': 'অপেক্ষমাণ কাজ',
-      'gujarati': 'બાકી કાર્યો',
-      'marathi': 'प्रलंबित कार्य',
-    },
-    'your_referral_code': {
-      'hindi': 'आपका रेफरल कोड',
-      'tamil': 'উম্গল রেফারল কোড',
-      'telugu': 'మీ రెఫరల్ కోడ్',
-      'bengali': 'আপনার রেফারেল কোড',
-      'gujarati': 'તમારો રેફરલ કોડ',
-      'marathi': 'तुमचा रेफरल कोड',
-    },
-    'copy_code': {
-      'hindi': 'कोड कॉपी करें',
-      'tamil': 'কোড کাপি সেয়যুম্',
-      'telugu': 'కోడ్ కాపీ చేయండి',
-      'bengali': 'কোড কপি করুন',
-      'gujarati': 'કોડ કોપિ કરો',
-      'marathi': 'कोड कॉपी करा',
-    },
-    'accept_task': {
-      'hindi': 'कार्य स्वीकार करें',
-      'tamil': 'কার্যম् স्वीকরিক্কুম্',
-      'telugu': 'పనిని అంగీకరించండి',
-      'bengali': 'কাজ গ্রহণ করুন',
-      'gujarati': 'કાર્ય સ્વીકારો',
-      'marathi': 'कार्य स्वीकारा',
-    },
-    'submit_report': {
-      'hindi': 'रिपोर্ট जমा करें',
-      'tamil': 'রিপোর্ট জमা সেয়যুম্',
-      'telugu': 'రిపోర్ట్ సమర్పించండి',
-      'bengali': 'রিপোর্ট জমা দিন',
-      'gujarati': 'રિપોર્ટ સબમિટ કરો',
-      'marathi': 'अहवाल सादर करा',
-    },
-    'reward_amount': {
-      'hindi': 'पुरस्कार राशि',
-      'tamil': 'পুরস্কার તঙ্কা',
-      'telugu': 'రివార్డ్ మొత్తం',
-      'bengali': 'পুরস্কার পরিমাণ',
-      'gujarati': 'પુરસ્કાર રકમ',
-      'marathi': 'बक्षीस रक्कम',
-    },
-    'available_tasks': {
-      'hindi': 'उपलब्ध कार्य',
-      'tamil': 'কিদাইক্কুম् কার্যম্',
-      'telugu': 'అందుబాటులో ఉన్న పనులు', 
-      'bengali': 'উপলব্ধ কাজ',
-      'gujarati': 'ઉપલબ્ધ કાર્યો',
-      'marathi': 'उपलब्ध कार्य',
-    },
-  };
-
-  String getTranslation(String key) {
-    return translations[key]?[widget.language] ?? key;
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -237,7 +118,7 @@ class _AmbassadorDashboardState extends State<AmbassadorDashboard> with TickerPr
                       Expanded(
                         child: Center(
                           child: Text(
-                            "Ambassador ${getTranslation('dashboard')}",
+                            "Ambassador Dashboard", // ✅ English only
                             style: const TextStyle(color: Color(0xFF2D3748), fontSize: 18, fontWeight: FontWeight.bold), // ✅ Dark text
                           ),
                         ),
@@ -263,11 +144,11 @@ class _AmbassadorDashboardState extends State<AmbassadorDashboard> with TickerPr
                   margin: const EdgeInsets.all(20),
                   child: Row(
                     children: [
-                      _buildStatCard("₹${totalEarnings.toStringAsFixed(0)}", getTranslation('total_earnings'), const Color(0xFF6B73FF)), // ✅ Primary Blue
+                      _buildStatCard("₹${totalEarnings.toStringAsFixed(0)}", "Total Earnings", const Color(0xFF6B73FF)), // ✅ English
                       const SizedBox(width: 12),
-                      _buildStatCard("$completedTasks", getTranslation('completed_tasks'), const Color(0xFFBBF0F8)), // ✅ Light Blue
+                      _buildStatCard("$completedTasks", "Completed Tasks", const Color(0xFFBBF0F8)), // ✅ English
                       const SizedBox(width: 12),
-                      _buildStatCard("$totalReferrals", "Referrals", const Color(0xFF6B73FF)), // ✅ Primary Blue
+                      _buildStatCard("$totalReferrals", "Referrals", const Color(0xFF6B73FF)), // ✅ English
                     ],
                   ),
                 ),
@@ -291,10 +172,10 @@ class _AmbassadorDashboardState extends State<AmbassadorDashboard> with TickerPr
                     unselectedLabelColor: const Color(0xFF8B93A6), // ✅ Medium text
                     labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 11),
                     tabs: [
-                      Tab(text: getTranslation('overview')),
-                      Tab(text: getTranslation('tasks')),
-                      Tab(text: getTranslation('earnings')), 
-                      Tab(text: getTranslation('referrals')),
+                      Tab(text: "Overview"), // ✅ English only
+                      Tab(text: "Tasks"), // ✅ English only
+                      Tab(text: "Earnings"), // ✅ English only
+                      Tab(text: "Referrals"), // ✅ English only
                     ],
                   ),
                 ),
@@ -372,7 +253,7 @@ class _AmbassadorDashboardState extends State<AmbassadorDashboard> with TickerPr
             child: Column(
               children: [
                 Text(
-                  getTranslation('your_referral_code'),
+                  "Your Referral Code", // ✅ English only
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF2D3748)), // ✅ Dark text
                 ),
                 const SizedBox(height: 12),
@@ -394,7 +275,7 @@ class _AmbassadorDashboardState extends State<AmbassadorDashboard> with TickerPr
                           Clipboard.setData(ClipboardData(text: ambassadorCode));
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text("${getTranslation('copy_code')} - $ambassadorCode"),
+                              content: Text("Code Copied - $ambassadorCode"), // ✅ English only
                               backgroundColor: const Color(0xFF6B73FF), // ✅ Primary Blue
                               behavior: SnackBarBehavior.floating,
                             ),
@@ -414,7 +295,7 @@ class _AmbassadorDashboardState extends State<AmbassadorDashboard> with TickerPr
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  "Share this code with migrants. You earn ₹50 for every 5 people who register!",
+                  "Share this code with migrants. You earn ₹50 for every 5 people who register!", // ✅ English only
                   style: const TextStyle(fontSize: 12, color: Color(0xFF8B93A6)), // ✅ Medium text
                   textAlign: TextAlign.center,
                 ),
@@ -437,7 +318,7 @@ class _AmbassadorDashboardState extends State<AmbassadorDashboard> with TickerPr
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Recent Activities",
+                  "Recent Activities", // ✅ English only
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF2D3748)), // ✅ Dark text
                 ),
                 const SizedBox(height: 16),
@@ -485,7 +366,7 @@ class _AmbassadorDashboardState extends State<AmbassadorDashboard> with TickerPr
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            getTranslation('available_tasks'),
+            "Available Tasks", // ✅ English only
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF2D3748)), // ✅ Dark text
           ),
           const SizedBox(height: 16),
@@ -572,7 +453,7 @@ class _AmbassadorDashboardState extends State<AmbassadorDashboard> with TickerPr
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
               child: Text(
-                task['status'] == 'assigned' ? getTranslation('submit_report') : getTranslation('accept_task'),
+                task['status'] == 'assigned' ? "Submit Report" : "Accept Task", // ✅ English only
                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
             ),
@@ -590,7 +471,7 @@ class _AmbassadorDashboardState extends State<AmbassadorDashboard> with TickerPr
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Earnings History",
+            "Earnings History", // ✅ English only
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF2D3748)), // ✅ Dark text
           ),
           const SizedBox(height: 16),
@@ -660,21 +541,21 @@ class _AmbassadorDashboardState extends State<AmbassadorDashboard> with TickerPr
             child: Column(
               children: [
                 Text(
-                  "Referral Program",
+                  "Referral Program", // ✅ English only
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF2D3748)), // ✅ Dark text
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  "Your Code: $ambassadorCode",
+                  "Your Code: $ambassadorCode", // ✅ English only
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF6B73FF)), // ✅ Primary Blue
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  "Total Referrals: $totalReferrals",
+                  "Total Referrals: $totalReferrals", // ✅ English only
                   style: const TextStyle(fontSize: 14, color: Color(0xFF4A5568)), // ✅ Light text
                 ),
                 Text(
-                  "Earned from Referrals: ₹${(totalReferrals * 50).toStringAsFixed(0)}",
+                  "Earned from Referrals: ₹${(totalReferrals * 50).toStringAsFixed(0)}", // ✅ English only
                   style: const TextStyle(fontSize: 14, color: Color(0xFF4A5568)), // ✅ Light text
                 ),
                 const SizedBox(height: 16),
@@ -685,7 +566,7 @@ class _AmbassadorDashboardState extends State<AmbassadorDashboard> with TickerPr
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Text(
-                    "💡 Share your code when migrants install KERIS app. Earn ₹50 for every 5 successful registrations!",
+                    "💡 Share your code when migrants install KERIS app. Earn ₹50 for every 5 successful registrations!", // ✅ English only
                     style: TextStyle(fontSize: 12, color: Color(0xFF2D3748)), // ✅ Dark text
                     textAlign: TextAlign.center,
                   ),
