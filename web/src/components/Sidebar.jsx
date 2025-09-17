@@ -85,13 +85,10 @@ export default function Sidebar({ open, onClose }) {
             <UserIcon />
             My Patients
           </NavLink>
-          <NavLink to="/doctor/appointments" className="flex items-center gap-3 px-4 py-3 rounded-lg text-[#666] hover:bg-[#F5F5F5] font-semibold text-base">
-            <CalendarIcon />
-            Appointments
-          </NavLink>
-          <NavLink to="/doctor/consultations" className="flex items-center gap-3 px-4 py-3 rounded-lg text-[#666] hover:bg-[#F5F5F5] font-semibold text-base">
+        
+          <NavLink to="/doctor/heatmap" className="flex items-center gap-3 px-4 py-3 rounded-lg text-[#666] hover:bg-[#F5F5F5] font-semibold text-base">
             <StethoscopeIcon />
-            Consultations
+            Heat Map
           </NavLink>
           
           <NavLink to="/doctor/profile" className="flex items-center gap-3 px-4 py-3 rounded-lg text-[#666] hover:bg-[#F5F5F5] font-semibold text-base">
