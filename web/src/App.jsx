@@ -6,7 +6,7 @@ import DoctorDashboard from "./pages/doctor/DoctorDashboard";
 import Layout from "./components/Layout";
 import AddPatient from "./pages/doctor/AddPatient";
 import PatientDetails from "./pages/doctor/PatientDetails";
-import ViewDetails from "./pages/doctor/ViewDetails";
+import ViewDetails from "./pages/doctor/viewDetails";
 import Developer from "./devloper";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import Heatmap from "./pages/doctor/Heatmap";
