@@ -10,12 +10,14 @@ import ViewDetails from "./pages/doctor/viewDetails";
 import Developer from "./devloper";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import Heatmap from "./pages/doctor/Heatmap";
+import Profile from "./pages/doctor/Profile";
 
 function App() {
   return (
     <Router>
       <Routes>
         <Route path="/" element={<Login />} />
+        <Route path="/doctor/profile" element={<Profile />} /> {/* Add this line */}
         
         <Route
           path="/doctor/dashboard"
