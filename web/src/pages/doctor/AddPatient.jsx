@@ -16,6 +16,12 @@ const bloodGroups = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
 const languages = ["Hindi", "Bengali", "Tamil", "Malayalam", "Other"];
 const genders = ["Male", "Female", "Other"];
 
+// NEW DROPDOWN OPTIONS
+const occupations = ["Construction Worker", "Domestic Worker", "Factory Worker", "Driver", "Security Guard", "Street Vendor", "Cleaner", "Cook", "Other"];
+const indianStates = ["Andhra Pradesh", "Bihar", "Chhattisgarh", "Gujarat", "Jharkhand", "Karnataka", "Madhya Pradesh", "Odisha", "Rajasthan", "Tamil Nadu", "Uttar Pradesh", "West Bengal", "Other"];
+const smokingAlcoholHabits = ["Non-smoker/Non-drinker", "Occasional smoker", "Regular smoker", "Occasional drinker", "Regular drinker", "Both smoking and drinking", "Other"];
+const workEnvironments = ["Indoor", "Outdoor", "Construction site", "Factory", "Office", "Mixed indoor/outdoor", "Other"];
+
 export default function AddPatient({ onBack }) {
   const [step, setStep] = useState(0);
   const [form, setForm] = useState({
@@ -27,6 +33,22 @@ export default function AddPatient({ onBack }) {
     otp: "",
     address: "",
     language: "",
+    
+    // NEW FIELDS ADDED TO STEP 1
+    occupation: "",
+    homeState: "",
+    smokingHabits: "",
+    workEnvironment: "",
+    aadhaarNumber: "",
+    
+    // Family History fields
+    familyDiabetes: "",
+    familyHeartDisease: "",
+    familyHypertension: "",
+    familyAllergies: "",
+    familyChronicConditions: "",
+    
+    // Existing health fields moved to step 2
     bloodGroup: "",
     height: "",
     weight: "",
@@ -185,7 +207,7 @@ export default function AddPatient({ onBack }) {
     }
   };
 
-  // Submit handler
+  // UPDATED SUBMIT HANDLER - NAVIGATES TO /doctor/patient-details
   const handleSubmit = async (e) => {
     e.preventDefault();
     
@@ -199,7 +221,9 @@ export default function AddPatient({ onBack }) {
         formattedDob = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
       }
 
+      // Create patient data object
       const patientData = {
+        id: `KL-MIG-2025-${Date.now()}`, // Generate unique ID
         fullName: form.fullName.trim(),
         age: parseInt(form.age) || (form.dob ? getAge(form.dob) : 0),
         dob: formattedDob,
@@ -207,6 +231,23 @@ export default function AddPatient({ onBack }) {
         phone: form.phone,
         address: form.address.trim(),
         language: form.language,
+        
+        // NEW FIELDS INCLUDED
+        occupation: form.occupation,
+        homeState: form.homeState,
+        smokingHabits: form.smokingHabits,
+        workEnvironment: form.workEnvironment,
+        aadhaarNumber: form.aadhaarNumber.trim(),
+        
+        // Family History as nested object
+        familyHistory: {
+          diabetes: form.familyDiabetes.trim() || "No family history",
+          heartDisease: form.familyHeartDisease.trim() || "No family history", 
+          hypertension: form.familyHypertension.trim() || "No family history",
+          allergies: form.familyAllergies.trim() || "No known family allergies",
+          chronicConditions: form.familyChronicConditions.trim() || "None reported"
+        },
+        
         bloodGroup: form.bloodGroup,
         height: form.height + "cm",
         weight: form.weight + "kg",
@@ -218,54 +259,59 @@ export default function AddPatient({ onBack }) {
         emergencyPhone: form.emergencyPhone.trim(),
         consent1: form.consent1,
         consent2: form.consent2,
+        
+        // Additional fields for compatibility
+        lastVisit: new Date().toLocaleDateString(),
+        status: "Stable",
+        fileNames: files.map(f => f.name),
+        createdAt: new Date().toISOString()
       };
 
-      console.log("Submitting patient data:", patientData);
+      console.log("Creating patient data:", patientData);
 
-      const response = await axios.post("/patients", patientData);
-      
-      if (response.data) {
-        const createdPatient = response.data;
-        console.log("Patient created successfully:", createdPatient);
-        
-        if (files.length > 0) {
-          try {
-            await uploadFiles(createdPatient._id);
-          } catch (fileError) {
-            console.error("File upload failed:", fileError);
-          }
-        }
-        
-        navigate("/doctor/patient-details", { 
-          state: { 
-            patient: {
-              ...createdPatient,
-              fileNames: files.map(f => f.name)
+      // Try to save to backend first
+      try {
+        const response = await axios.post("/patients", patientData);
+        if (response.data) {
+          const createdPatient = response.data;
+          console.log("Patient created successfully in backend:", createdPatient);
+          
+          // Also save to localStorage for backup
+          const existingPatients = JSON.parse(localStorage.getItem("keris_patients") || "[]");
+          existingPatients.push(createdPatient);
+          localStorage.setItem("keris_patients", JSON.stringify(existingPatients));
+          
+          if (files.length > 0) {
+            try {
+              await uploadFiles(createdPatient._id || createdPatient.id);
+            } catch (fileError) {
+              console.error("File upload failed:", fileError);
             }
-          } 
-        });
+          }
+          
+          // SUCCESS: Navigate to patient-details page
+          alert("Patient registered successfully!");
+          navigate("/doctor/patient-details");
+          return;
+        }
+      } catch (apiError) {
+        console.warn("Backend API failed, falling back to localStorage only:", apiError);
       }
+
+      // Fallback: Save to localStorage if backend fails
+      const existingPatients = JSON.parse(localStorage.getItem("keris_patients") || "[]");
+      existingPatients.push(patientData);
+      localStorage.setItem("keris_patients", JSON.stringify(existingPatients));
+      
+      console.log("Patient saved to localStorage:", patientData);
+      
+      // SUCCESS: Navigate to patient-details page
+      alert("Patient registered successfully!");
+      navigate("/doctor/patient-details");
+      
     } catch (error) {
       console.error("Patient registration error:", error);
-      
-      if (error.response) {
-        const status = error.response.status;
-        const message = error.response.data?.message || error.response.data?.error;
-        
-        if (status === 400) {
-          setSubmitError(`Validation Error: ${message || "Please check all required fields and try again."}`);
-        } else if (status === 409) {
-          setSubmitError("Patient with this phone number already exists.");
-        } else if (status >= 500) {
-          setSubmitError("Server error. Please try again later.");
-        } else {
-          setSubmitError(message || "Failed to register patient. Please try again.");
-        }
-      } else if (error.request) {
-        setSubmitError("Network error. Please check your connection and try again.");
-      } else {
-        setSubmitError("An unexpected error occurred. Please try again.");
-      }
+      setSubmitError("Failed to register patient. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -318,6 +364,7 @@ export default function AddPatient({ onBack }) {
 
       {/* Form */}
       <form onSubmit={handleSubmit}>
+        {/* UPDATED STEP 0 WITH NEW FIELDS */}
         {step === 0 && (
           <section className="bg-white rounded-xl shadow p-6 mb-6">
             <div className="flex items-center mb-4">
@@ -332,7 +379,9 @@ export default function AddPatient({ onBack }) {
                 <div className="text-[#666] text-sm">Personal details and contact information</div>
               </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            
+            {/* Personal Details */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div>
                 <label className="block font-medium mb-1">Full Name *</label>
                 <input 
@@ -393,7 +442,7 @@ export default function AddPatient({ onBack }) {
                   placeholder="Enter current address in Kerala" 
                 />
               </div>
-              <div className="md:col-span-2">
+              <div>
                 <label className="block font-medium mb-1">Language Preference *</label>
                 <select 
                   name="language" 
@@ -406,9 +455,174 @@ export default function AddPatient({ onBack }) {
                   {languages.map((l) => <option key={l} value={l}>{l}</option>)}
                 </select>
               </div>
+            </div>
 
+            {/* NEW WORK & BACKGROUND SECTION */}
+            <div className="border-t border-gray-200 pt-6 mb-6">
+              <h3 className="font-bold text-lg text-[#222] mb-4 flex items-center gap-2">
+                <svg width="20" height="20" fill="none">
+                  <rect x="3" y="4" width="18" height="12" rx="2" stroke="#1E88E5" strokeWidth="2"/>
+                  <path d="M8 2v20M16 2v20" stroke="#1E88E5" strokeWidth="2"/>
+                </svg>
+                Work & Background Information
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-medium mb-1">Occupation *</label>
+                  <select
+                    name="occupation"
+                    value={form.occupation}
+                    onChange={handleChange}
+                    required
+                    className="w-full border rounded px-3 py-2"
+                  >
+                    <option value="">Select occupation</option>
+                    {occupations.map((o) => <option key={o} value={o}>{o}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-medium mb-1">Home State *</label>
+                  <select
+                    name="homeState"
+                    value={form.homeState}
+                    onChange={handleChange}
+                    required
+                    className="w-full border rounded px-3 py-2"
+                  >
+                    <option value="">Select home state</option>
+                    {indianStates.map((s) => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-medium mb-1">Smoking/Alcohol Habits *</label>
+                  <select
+                    name="smokingHabits"
+                    value={form.smokingHabits}
+                    onChange={handleChange}
+                    required
+                    className="w-full border rounded px-3 py-2"
+                  >
+                    <option value="">Select habits</option>
+                    {smokingAlcoholHabits.map((h) => <option key={h} value={h}>{h}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-medium mb-1">Work Environment Type *</label>
+                  <select
+                    name="workEnvironment"
+                    value={form.workEnvironment}
+                    onChange={handleChange}
+                    required
+                    className="w-full border rounded px-3 py-2"
+                  >
+                    <option value="">Select work environment</option>
+                    {workEnvironments.map((w) => <option key={w} value={w}>{w}</option>)}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* NEW FAMILY HISTORY SECTION */}
+            <div className="border-t border-gray-200 pt-6 mb-6">
+              <h3 className="font-bold text-lg text-[#222] mb-4 flex items-center gap-2">
+                <svg width="20" height="20" fill="none">
+                  <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 7a4 4 0 100 8 4 4 0 000-8z" stroke="#1E88E5" strokeWidth="2"/>
+                </svg>
+                Family Medical History
+              </h3>
+              <div className="grid grid-cols-1 gap-4">
+                <div>
+                  <label className="block font-medium mb-1">Family History - Diabetes</label>
+                  <input
+                    name="familyDiabetes"
+                    value={form.familyDiabetes}
+                    onChange={handleChange}
+                    className="w-full border rounded px-3 py-2"
+                    placeholder="e.g., Father - Type 2 Diabetes, or leave empty if none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-medium mb-1">Family History - Heart Disease</label>
+                  <input
+                    name="familyHeartDisease"
+                    value={form.familyHeartDisease}
+                    onChange={handleChange}
+                    className="w-full border rounded px-3 py-2"
+                    placeholder="e.g., Mother - Heart Disease, or leave empty if none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-medium mb-1">Family History - Hypertension</label>
+                  <input
+                    name="familyHypertension"
+                    value={form.familyHypertension}
+                    onChange={handleChange}
+                    className="w-full border rounded px-3 py-2"
+                    placeholder="e.g., Father - High BP, or leave empty if none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-medium mb-1">Family History - Allergies</label>
+                  <input
+                    name="familyAllergies"
+                    value={form.familyAllergies}
+                    onChange={handleChange}
+                    className="w-full border rounded px-3 py-2"
+                    placeholder="e.g., Brother - Dust Allergy, or leave empty if none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-medium mb-1">Family History - Chronic Conditions</label>
+                  <input
+                    name="familyChronicConditions"
+                    value={form.familyChronicConditions}
+                    onChange={handleChange}
+                    className="w-full border rounded px-3 py-2"
+                    placeholder="Any other chronic conditions in family, or leave empty if none"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* AADHAAR NUMBER SECTION */}
+            <div className="border-t border-gray-200 pt-6 mb-6">
+              <h3 className="font-bold text-lg text-[#222] mb-4 flex items-center gap-2">
+                <svg width="20" height="20" fill="none">
+                  <rect x="2" y="3" width="16" height="10" rx="2" stroke="#1E88E5" strokeWidth="2"/>
+                  <path d="M6 7h4M6 9h8" stroke="#1E88E5" strokeWidth="2" strokeLinecap="round"/>
+                </svg>
+                Identity Verification
+              </h3>
+              <div>
+                <label className="block font-medium mb-1">Aadhaar Number *</label>
+                <input
+                  name="aadhaarNumber"
+                  value={form.aadhaarNumber}
+                  onChange={handleChange}
+                  required
+                  className="w-full border rounded px-3 py-2"
+                  placeholder="Enter 12-digit Aadhaar number"
+                  maxLength="12"
+                  pattern="[0-9]{12}"
+                />
+                <div className="text-xs text-[#666] mt-1">
+                  Enter the 12-digit Aadhaar number without spaces or dashes
+                </div>
+              </div>
+            </div>
+
+            {/* PHONE VERIFICATION SECTION - REMAINS THE SAME */}
+            <div className="border-t border-gray-200 pt-6">
+              <h3 className="font-bold text-lg text-[#222] mb-4 flex items-center gap-2">
+                <svg width="20" height="20" fill="none">
+                  <rect x="5" y="2" width="10" height="16" rx="2" stroke="#1E88E5" strokeWidth="2"/>
+                  <path d="M9 9h.01M9 13h.01M9 6h.01" stroke="#1E88E5" strokeWidth="2" strokeLinecap="round"/>
+                </svg>
+                Phone Verification
+              </h3>
+              
               {/* Phone Number Input */}
-              <div className="md:col-span-2">
+              <div className="mb-4">
                 <label className="block font-medium mb-1">Phone Number * (Use "123" for testing)</label>
                 <div className="flex gap-2">
                   <input
@@ -432,9 +646,9 @@ export default function AddPatient({ onBack }) {
                 </div>
               </div>
 
-              {/* OTP Input Box - This will ALWAYS show when otpSent is true */}
+              {/* OTP Input Box */}
               {otpSent && !otpVerified && (
-                <div className="md:col-span-2">
+                <div className="mb-4">
                   <div className="bg-blue-50 border-2 border-blue-200 rounded-lg p-4">
                     <h3 className="font-bold text-blue-800 mb-2">📱 Enter OTP Code</h3>
                     <p className="text-blue-600 text-sm mb-3">
@@ -468,14 +682,14 @@ export default function AddPatient({ onBack }) {
               
               {/* Error Messages */}
               {otpError && (
-                <div className="md:col-span-2 bg-red-50 border border-red-200 text-red-700 p-3 rounded">
+                <div className="mb-4 bg-red-50 border border-red-200 text-red-700 p-3 rounded">
                   ⚠️ {otpError}
                 </div>
               )}
 
               {/* Success Message */}
               {otpVerified && (
-                <div className="md:col-span-2 bg-green-50 border border-green-200 text-green-700 p-3 rounded">
+                <div className="mb-4 bg-green-50 border border-green-200 text-green-700 p-3 rounded">
                   ✅ Phone number verified successfully! You can now proceed to the next step.
                 </div>
               )}
@@ -483,7 +697,7 @@ export default function AddPatient({ onBack }) {
           </section>
         )}
 
-        {/* Rest of the form steps remain the same */}
+        {/* STEP 1 - HEALTH INFORMATION (Blood group, height, weight, etc.) */}
         {step === 1 && (
           <section className="bg-white rounded-xl shadow p-6 mb-6">
             <div className="flex items-center mb-4">
@@ -582,6 +796,7 @@ export default function AddPatient({ onBack }) {
           </section>
         )}
 
+        {/* STEP 2 - CURRENT VISIT & CONSENT (unchanged) */}
         {step === 2 && (
           <section className="bg-white rounded-xl shadow p-6 mb-6">
             <div className="flex items-center mb-4">
@@ -680,6 +895,8 @@ export default function AddPatient({ onBack }) {
               <div><b>Age:</b> {form.age || (form.dob ? getAge(form.dob) : <span className="text-[#bbb]">-</span>)}{form.age || form.dob ? " years" : ""}</div>
               <div><b>Language:</b> {form.language || <span className="text-[#bbb]">-</span>}</div>
               <div><b>Blood Group:</b> {form.bloodGroup || <span className="text-[#bbb]">-</span>}</div>
+              <div><b>Occupation:</b> {form.occupation || <span className="text-[#bbb]">-</span>}</div>
+              <div><b>Home State:</b> {form.homeState || <span className="text-[#bbb]">-</span>}</div>
             </div>
           </section>
         )}

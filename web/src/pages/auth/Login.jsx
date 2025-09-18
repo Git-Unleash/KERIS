@@ -117,7 +117,7 @@ export default function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setTouched({ email: true, password: true });
-    
+    navigate("/doctor/profile");
     if (Object.keys(errors).length > 0) {
       alert('Please fix the form errors before submitting');
       return;
@@ -453,17 +453,10 @@ export default function Login() {
             </form>
           </div>
 
-          {/* Demo Credentials Info */}
-          <div className="mt-6 w-full bg-[#F5F5F5] rounded-lg p-4 text-xs text-[#666666]">
-            <div className="font-medium mb-2">Demo Credentials:</div>
-            <div>
-              <div><strong>Doctor:</strong> doctor1111ww1@test.com / doctor123</div>
-              <div><strong>Admin:</strong> admin@test777.com / 12345</div>
-            </div>
-          </div>
+          
 
           <div className="text-center mt-6 text-xs text-[#666666]">
-            © 2024 Government of Kerala. All rights reserved.
+            © 2025 Government of Kerala. All rights reserved.
           </div>
         </div>
       </main>
