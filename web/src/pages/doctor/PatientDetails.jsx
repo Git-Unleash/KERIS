@@ -40,8 +40,8 @@ export default function PatientDetails() {
       fullName: backendPatient.fullName,
       age: backendPatient.age,
       gender: backendPatient.gender,
-      id: backendPatient.healthId, // Use healthId as display ID
-      _id: backendPatient._id, // Keep original _id for API calls
+      id: backendPatient.healthId || backendPatient.id, // Use healthId as display ID or fallback to id
+      _id: backendPatient._id || backendPatient.id, // Keep original _id for API calls
       language: backendPatient.language,
       languageFlag: getLanguageFlag(backendPatient.language),
       bloodGroup: backendPatient.bloodGroup,
@@ -58,7 +58,7 @@ export default function PatientDetails() {
       height: backendPatient.height,
       weight: backendPatient.weight,
       fileUrls: backendPatient.fileUrls || [],
-      fileNames: backendPatient.fileUrls?.map(url => url.split('/').pop()) || [],
+      fileNames: backendPatient.fileUrls?.map(url => url.split('/').pop()) || backendPatient.fileNames || [],
       createdAt: backendPatient.createdAt,
       updatedAt: backendPatient.updatedAt,
       // Additional fields for ViewDetails page
@@ -68,59 +68,113 @@ export default function PatientDetails() {
       preferredLanguage: backendPatient.preferredLanguage || backendPatient.language,
       smokingHabits: backendPatient.smokingHabits,
       workEnvironment: backendPatient.workEnvironment,
+      aadhaarNumber: backendPatient.aadhaarNumber,
       familyHistory: backendPatient.familyHistory || {},
+      dob: backendPatient.dob,
+      consent1: backendPatient.consent1,
+      consent2: backendPatient.consent2,
     };
   };
 
-  // Fetch patients from backend
-  const fetchPatients = async () => {
+  // UPDATED: Load patients from both localStorage and backend
+  const loadPatients = async () => {
     try {
       setLoading(true);
       setError("");
       
-      console.log("Fetching patients from backend...");
+      console.log("Loading patients from localStorage and backend...");
       
-      const response = await axios.get("/patients");
+      // Load from localStorage first
+      const storedPatients = JSON.parse(localStorage.getItem("keris_patients") || "[]");
+      console.log("LocalStorage patients:", storedPatients.length);
       
-      console.log("Backend response:", response.data);
+      let allPatients = [];
       
-      if (response.data && Array.isArray(response.data)) {
-        const transformedPatients = response.data.map(transformPatientData);
+      // Try to fetch from backend
+      try {
+        const response = await axios.get("/patients");
+        console.log("Backend response:", response.data);
         
-        // Add new patient from registration if exists
-        if (newPatient && !transformedPatients.find(p => p._id === newPatient._id)) {
-          const transformedNewPatient = transformPatientData(newPatient);
-          setPatients([transformedNewPatient, ...transformedPatients]);
-          setSelectedPatient(transformedNewPatient);
+        if (response.data && Array.isArray(response.data)) {
+          const backendPatients = response.data.map(transformPatientData);
+          
+          // Merge localStorage and backend patients, avoiding duplicates
+          const mergedPatients = [...storedPatients];
+          
+          backendPatients.forEach(backendPatient => {
+            const existsInLocal = mergedPatients.find(p => 
+              p.id === backendPatient.id || 
+              p._id === backendPatient._id ||
+              p.phone === backendPatient.phone
+            );
+            
+            if (!existsInLocal) {
+              mergedPatients.push(backendPatient);
+            }
+          });
+          
+          allPatients = mergedPatients;
         } else {
-          setPatients(transformedPatients);
-          setSelectedPatient(transformedPatients[0] || null);
+          // If backend fails, use localStorage only
+          allPatients = storedPatients;
         }
-      } else {
-        setPatients([]);
+      } catch (apiError) {
+        console.warn("Backend API failed, using localStorage only:", apiError);
+        allPatients = storedPatients;
+      }
+      
+      // Add new patient from registration if exists and not already in list
+      if (newPatient) {
+        const existingPatient = allPatients.find(p => 
+          p.id === newPatient.id || 
+          p._id === newPatient._id ||
+          p.phone === newPatient.phone
+        );
+        
+        if (!existingPatient) {
+          const transformedNewPatient = transformPatientData(newPatient);
+          allPatients = [transformedNewPatient, ...allPatients];
+          setSelectedPatient(transformedNewPatient);
+        }
+      }
+      
+      // Transform localStorage patients to ensure consistent structure
+      const transformedPatients = allPatients.map(patient => {
+        // If patient is already transformed, return as is
+        if (patient.languageFlag) return patient;
+        // Otherwise transform it
+        return transformPatientData(patient);
+      });
+      
+      setPatients(transformedPatients);
+      
+      if (!selectedPatient && transformedPatients.length > 0) {
+        setSelectedPatient(transformedPatients[0]);
+      }
+      
+      if (transformedPatients.length === 0) {
         setError("No patients found");
       }
-    } catch (err) {
-      console.error("Error fetching patients:", err);
-      setError(
-        err.response?.data?.message || 
-        "Failed to fetch patients. Please check your connection."
-      );
       
-      // Fallback: if new patient exists, show it
-      if (newPatient) {
-        const transformedNewPatient = transformPatientData(newPatient);
-        setPatients([transformedNewPatient]);
-        setSelectedPatient(transformedNewPatient);
-      }
+    } catch (err) {
+      console.error("Error loading patients:", err);
+      setError("Failed to load patients. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  // Load patients on component mount
+  // Load patients on component mount and when storage changes
   useEffect(() => {
-    fetchPatients();
+    loadPatients();
+    
+    // Listen for changes from other tabs/windows
+    const handleStorageChange = () => {
+      loadPatients();
+    };
+    
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
   }, [newPatient]);
 
   // Filter patients based on search and blood group
@@ -140,10 +194,10 @@ export default function PatientDetails() {
 
   // Refresh patients data
   const handleRefresh = () => {
-    fetchPatients();
+    loadPatients();
   };
 
-  // Handle View Details navigation - ONLY ADDITION
+  // Handle View Details navigation
   const handleViewDetails = (patient) => {
     navigate('/doctor/view-details', { state: { patient } });
   };
@@ -272,7 +326,7 @@ export default function PatientDetails() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredPatients.map((p, idx) => (
               <div
-                key={p._id || idx}
+                key={p._id || p.id || idx}
                 className={`bg-white rounded-xl shadow border transition-all duration-200 hover:shadow-lg hover:border-[#1E88E5] hover:-translate-y-1 cursor-pointer p-6 relative ${
                   selectedPatient?._id === p._id ? 'ring-2 ring-[#1E88E5] border-[#1E88E5]' : ''
                 }`}
@@ -402,7 +456,7 @@ export default function PatientDetails() {
                   </div>
                 </div>
 
-                {/* View Details Button - UPDATED TO NAVIGATE */}
+                {/* View Details Button */}
                 <div className="flex items-center gap-2 mt-4">
                   <button
                     className="flex-1 bg-gradient-to-r from-[#1E88E5] to-[#1976D2] text-white font-semibold py-2 rounded-lg flex items-center justify-center gap-2 hover:from-[#1976D2] hover:to-[#1E88E5] transition"

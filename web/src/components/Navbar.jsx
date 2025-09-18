@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-// SVG icons (outline style)
+// SVG Icons
 const HeartIcon = () => (
   <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
     <rect x="0" y="0" width="40" height="40" rx="12" fill="#2196F3" opacity="0.15"/>
@@ -17,15 +17,22 @@ const HamburgerIcon = () => (
   </svg>
 );
 
-const UserIcon = () => (
-  <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
-    <circle cx="11" cy="7" r="4" stroke="#fff" strokeWidth="1.5" />
-    <path d="M3.5 18c0-3.038 2.462-5.5 5.5-5.5h4c3.038 0 5.5 2.462 5.5 5.5" stroke="#fff" strokeWidth="1.5" />
+const UserIcon = ({ className }) => (
+  <svg className={className} width="32" height="32" viewBox="0 0 32 32" fill="none">
+    <circle cx="16" cy="12" r="6" stroke="#fff" strokeWidth="2" />
+    <path d="M6 26c0-4 4-7 10-7s10 3 10 7" stroke="#fff" strokeWidth="2" />
   </svg>
 );
 
 export default function Navbar({ onMenuClick }) {
   const navigate = useNavigate();
+  const [showProfile, setShowProfile] = useState(false);
+  const profile = JSON.parse(localStorage.getItem("doctorProfile")) || {
+    fullName: "Doctor",
+    specialization: "",
+    licenseNumber: "",
+    hospital: ""
+  };
 
   return (
     <nav
@@ -56,27 +63,52 @@ export default function Navbar({ onMenuClick }) {
       </div>
       <div className="flex-1" />
       <div className="flex items-center gap-3">
-        <div className="flex items-center gap-2 bg-white/10 rounded-full px-3 py-1">
-          <UserIcon />
-          <div className="text-white text-right">
-            <div className="font-semibold leading-tight">Dr. Priya Nair</div>
-            <div className="text-xs opacity-80">
-              <span className="font-bold">DOCTOR</span>
-              <span className="mx-1">·</span>
-              General Medicine
+        <div
+          className="flex items-center gap-3 bg-[#3186d6] px-4 py-2 rounded-full shadow text-white cursor-pointer"
+          onClick={() => setShowProfile(true)}
+        >
+          <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+            <UserIcon />
+          </span>
+          <div className="flex flex-col">
+            <span className="font-semibold leading-tight">{profile.fullName}</span>
+            <span className="flex items-center gap-2 text-xs opacity-80">
+              <span className="bg-[#1E88E5] px-2 py-0.5 rounded-full font-bold text-white">DOCTOR</span>
+              <span>·</span>
+              <span>{profile.specialization}</span>
+            </span>
+          </div>
+          <button
+            className="ml-3 p-2 rounded-full hover:bg-white/10 transition"
+            aria-label="Logout"
+            onClick={e => {
+              e.stopPropagation(); // Prevent modal from opening on logout click
+              navigate("/");
+            }}
+          >
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+              <path d="M12 7l4 4m0 0l-4 4m4-4H6" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+              <rect x="1" y="1" width="20" height="20" rx="4" stroke="#fff" strokeWidth="2"/>
+            </svg>
+          </button>
+        </div>
+        {showProfile && (
+          <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+            <div className="bg-white rounded-xl shadow-lg p-8 max-w-md w-full relative">
+              <button
+                className="absolute top-3 right-4 text-[#1E88E5] text-2xl"
+                onClick={() => setShowProfile(false)}
+              >
+                &times;
+              </button>
+              <h2 className="text-xl font-bold text-[#1E88E5] mb-4">Doctor Profile</h2>
+              <div className="mb-2"><b>Full Name:</b> {profile.fullName}</div>
+              <div className="mb-2"><b>License Number:</b> {profile.licenseNumber}</div>
+              <div className="mb-2"><b>Specialization:</b> {profile.specialization}</div>
+              <div className="mb-2"><b>Hospital:</b> {profile.hospital}</div>
             </div>
           </div>
-        </div>
-        <button
-          className="ml-4 p-2 rounded-full hover:bg-white/10 transition"
-          aria-label="Logout"
-          onClick={() => navigate("/")}
-        >
-          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
-  <path d="M18 10l4 4m0 0l-4 4m4-4H10" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-  <rect x="6" y="6" width="20" height="20" rx="4" stroke="#fff" strokeWidth="2"/>
-</svg>
-        </button>
+        )}
       </div>
     </nav>
   );

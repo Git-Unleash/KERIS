@@ -1,5 +1,5 @@
-import React from "react";
 import { useNavigate } from "react-router-dom";
+import React, { useState } from "react";
 
 // --- SVG Outline Icons ---
 const HeartIcon = ({ className }) => (
@@ -88,6 +88,19 @@ const patients = [
 // --- Main Component ---
 export default function DoctorDashboard() {
   const navigate = useNavigate();
+  const profile = JSON.parse(localStorage.getItem("doctorProfile")) || {
+    fullName: "Doctor",
+    specialization: "",
+  };
+
+  // Get today's date in "Thursday 18 September, 2025" format
+  const today = new Date();
+  const formattedDate = today.toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "2-digit",
+    month: "long",
+    year: "numeric"
+  });
 
   return (
     <div className="min-h-screen bg-[#F5F5F5]">
@@ -122,17 +135,18 @@ export default function DoctorDashboard() {
           <div className="flex items-center gap-2">
             <UserIcon className="w-6 h-6 text-white" />
             <div className="text-white text-right">
-              <div className="font-semibold leading-tight">Dr. Priya Nair</div>
+              <div className="font-semibold leading-tight">{profile.fullName}</div>
               <div className="text-xs opacity-80">
                 <span className="font-bold">DOCTOR</span>
                 <span className="mx-1">·</span>
-                General Medicine
+                {profile.specialization}
               </div>
             </div>
           </div>
           <button
             className="ml-4 p-2 rounded-full hover:bg-white/10 transition"
             aria-label="Logout"
+            onClick={() => navigate("/")}
           >
             <svg width="22" height="22" fill="none" viewBox="0 0 22 22">
               <path d="M13 16l4-4m0 0l-4-4m4 4H7" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -146,42 +160,17 @@ export default function DoctorDashboard() {
       <div className="pt-[88px] px-4 max-w-5xl mx-auto">
         {/* Welcome */}
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-[#1E88E5] mb-1">Welcome back, Dr. Priya Nair!</h1>
-          <div className="text-[#666] text-base mb-1">Today is Tuesday 16 September, 2025</div>
-          <div className="flex items-center text-[#666] text-sm gap-2">
-            <svg width="18" height="18" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="#666" strokeWidth="1.5"/><path d="M12 7v5l3 3" stroke="#666" strokeWidth="1.5" strokeLinecap="round"/></svg>
-            <span>Last updated: 22:38:52</span>
+          <h1 className="text-3xl font-bold text-[#1E88E5] mb-1">
+            Welcome back, {profile.fullName}!
+          </h1>
+          <div className="text-xl text-gray-500 mb-6">
+            Today is {formattedDate}
           </div>
-        </div>
-
-        {/* Dashboard Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-          <div className="bg-white rounded-xl shadow-sm p-5 flex items-center justify-between">
-            <div>
-              <div className="text-[#333] font-semibold text-lg mb-1">Today's Appointments</div>
-              <div className="text-3xl font-bold text-[#1E88E5]">8</div>
-              <div className="text-[#666] text-sm">3 pending, 2 completed</div>
-              <div className="text-green-600 text-xs font-medium mt-1">+2 from yesterday</div>
-            </div>
-            <CalendarIcon className="w-8 h-8 text-[#1E88E5]" />
-          </div>
-          <div className="bg-white rounded-xl shadow-sm p-5 flex items-center justify-between">
-            <div>
-              <div className="text-[#333] font-semibold text-lg mb-1">Total Patients</div>
-              <div className="text-3xl font-bold text-[#1E88E5]">4</div>
-              <div className="text-[#666] text-sm">Under my care</div>
-              <div className="text-green-600 text-xs font-medium mt-1">+2 stable</div>
-            </div>
-            <UserIcon className="w-8 h-8 text-[#1E88E5]" />
-          </div>
-          <div className="bg-white rounded-xl shadow-sm p-5 flex items-center justify-between">
-            <div>
-              <div className="text-[#333] font-semibold text-lg mb-1">Pending Consultations</div>
-              <div className="text-3xl font-bold text-[#1E88E5]">5</div>
-              <div className="text-[#666] text-sm">Require follow-up</div>
-              <div className="text-green-600 text-xs font-medium mt-1">2 urgent cases</div>
-            </div>
-            <StethoscopeIcon className="w-8 h-8 text-[#1E88E5]" />
+          <div className="font-semibold leading-tight">{profile.fullName}</div>
+          <div className="text-xs opacity-80">
+            <span className="font-bold">DOCTOR</span>
+            <span className="mx-1">·</span>
+            {profile.specialization}
           </div>
         </div>
 
@@ -193,7 +182,7 @@ export default function DoctorDashboard() {
               <div className="text-[#666] text-base">Latest patient interactions requiring your attention</div>
             </div>
             <button className="flex items-center gap-2 px-4 py-2 border border-[#D1D5DB] rounded-lg text-[#333] hover:bg-[#F5F5F5] transition text-base font-medium"
-            onClick={() => navigate("/doctor/patient-details")}
+              onClick={() => navigate("/doctor/patient-details")}
             >
               <EyeIcon className="w-5 h-5" />
               View All
@@ -242,10 +231,7 @@ export default function DoctorDashboard() {
               <UserIcon className="w-5 h-5" />
               Add New Patient
             </button>
-            <button className="flex items-center justify-center gap-2 bg-[#1E88E5] hover:bg-[#1565C0] transition text-white font-semibold rounded-lg h-14 text-base">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="15" rx="3" stroke="currentColor" strokeWidth="1.5"/><path d="M8 2v4M16 2v4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
-              Schedule Appointment
-            </button>
+            
             <button className="flex items-center justify-center gap-2 border border-[#D1D5DB] text-[#333] font-semibold rounded-lg h-14 text-base hover:bg-[#F5F5F5] transition">
               <EyeIcon className="w-5 h-5" />
               View Health Camps

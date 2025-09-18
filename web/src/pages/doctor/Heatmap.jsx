@@ -58,6 +58,8 @@ function HeatLayer({ points }) {
 }
 
 export default function Heatmap() {
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
   const [selectedDisease, setSelectedDisease] = useState("");
   const [search, setSearch] = useState("");
   const [location, setLocation] = useState("");
@@ -560,3 +562,4 @@ export default function Heatmap() {
     </div>
   );
 }
+

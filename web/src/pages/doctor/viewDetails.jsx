@@ -8,6 +8,14 @@ const loadReportsFromStorage = () => JSON.parse(localStorage.getItem(STORAGE_KEY
 const sendOTPToPatient = async (phone) => new Promise(res => setTimeout(res, 500));
 const validateOTP = async (phone, otp) => new Promise(res => setTimeout(() => res(otp === "123456"), 700));
 
+// Utility InfoField component
+const InfoField = ({ label, value }) => (
+  <div className="min-w-0">
+    <div className="text-[#666] text-xs font-medium mb-1">{label}</div>
+    <div className="text-[#333] font-medium text-sm leading-relaxed break-words">{value}</div>
+  </div>
+);
+
 // OTP Modal Component
 function OTPModal({ phone, onClose, onVerified }) {
   const [otpValues, setOtpValues] = useState(Array(6).fill(""));
@@ -58,7 +66,6 @@ function OTPModal({ phone, onClose, onVerified }) {
         <div className="px-6 py-6">
           <div className="mb-2 text-[#333] font-medium">OTP has been sent to patient's registered mobile number</div>
           <div className="mb-4 text-[#666] text-sm">OTP sent to <span className="font-mono">{phone.replace(/(\+91)(\d{4})(\d{4})(\d{2})/, '$1-XXXX-XXXX-$4')}</span></div>
-          
           <div className="flex gap-2 justify-center mb-2">
             {otpValues.map((v, idx) => (
               <input
@@ -75,9 +82,7 @@ function OTPModal({ phone, onClose, onVerified }) {
               />
             ))}
           </div>
-          
           {otpError && <div className="text-[#EF4444] text-sm mb-2">{otpError}</div>}
-          
           <div className="flex gap-2 mt-4">
             <button
               className="flex-1 bg-[#1E88E5] text-white font-semibold py-2 rounded disabled:opacity-60"
@@ -94,7 +99,6 @@ function OTPModal({ phone, onClose, onVerified }) {
               Resend OTP
             </button>
           </div>
-          
           <div className="flex justify-between items-center mt-3">
             <button className="text-[#666] px-3 py-1 rounded hover:bg-[#eee]" onClick={onClose}>Cancel</button>
             <span className="text-xs text-[#666]">Resend OTP in 0:{timeRemaining.toString().padStart(2, '0')}</span>
@@ -298,15 +302,7 @@ function ReportListModal({ patientReports, patientName, onClose, onSelectReport 
   );
 }
 
-// Utility Components
-const InfoField = ({ label, value }) => (
-  <div className="min-w-0">
-    <div className="text-[#666] text-xs font-medium mb-1">{label}</div>
-    <div className="text-[#333] font-medium text-sm leading-relaxed break-words">{value}</div>
-  </div>
-);
-
-// Prescription Manager (COMPLETE)
+// Prescription Manager
 function PrescriptionManager({ prescriptions, setPrescriptions }) {
   const [newMed, setNewMed] = useState({ name: "", instructions: "", morning: 0, afternoon: 0, night: 0 });
 
@@ -476,14 +472,21 @@ function PrescriptionManager({ prescriptions, setPrescriptions }) {
   );
 }
 
-// Doctor Update Form (COMPLETE WITH FILE UPLOAD)
+// Updated Doctor Update Form with profile integration and no digital signature
 function DoctorUpdateForm({ patient, onClose }) {
+  // Get latest doctor profile from localStorage
+  const doctorProfile = JSON.parse(localStorage.getItem("doctorProfile")) || {
+    fullName: "Doctor",
+    licenseNumber: "",
+    specialization: "",
+    hospital: ""
+  };
+
   const [form, setForm] = useState({
-    doctorName: "Dr. Priya Nair",
-    licenseNumber: "KLDOC202012345",
-    specialization: "General Medicine",
-    hospitalName: "KERIS Medical Center Kochi",
-    digitalSignature: "auto-generated",
+    doctorName: doctorProfile.fullName,
+    licenseNumber: doctorProfile.licenseNumber,
+    specialization: doctorProfile.specialization,
+    hospitalName: doctorProfile.hospital,
     dateOfVisit: new Date().toISOString().slice(0, 10),
     timeOfVisit: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
     visitType: "Follow-up",
@@ -502,9 +505,17 @@ function DoctorUpdateForm({ patient, onClose }) {
     treatment: ""
   });
 
+  useEffect(() => {
+    setForm(prev => ({
+      ...prev,
+      doctorName: doctorProfile.fullName,
+      licenseNumber: doctorProfile.licenseNumber,
+      specialization: doctorProfile.specialization,
+      hospitalName: doctorProfile.hospital
+    }));
+  }, [doctorProfile.fullName, doctorProfile.licenseNumber, doctorProfile.specialization, doctorProfile.hospital]);
+
   const [prescriptions, setPrescriptions] = useState([]);
-  
-  // FILE UPLOAD STATES - COMPLETE
   const [uploadedFiles, setUploadedFiles] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("Lab Reports");
   const [isDragging, setIsDragging] = useState(false);
@@ -673,7 +684,6 @@ function DoctorUpdateForm({ patient, onClose }) {
     saveReportsToStorage(existingReports);
 
     alert("Patient report saved successfully!");
-    console.log("Saved Report:", reportData);
     onClose();
   };
 
@@ -681,24 +691,23 @@ function DoctorUpdateForm({ patient, onClose }) {
     <div className="bg-white rounded-xl shadow p-6 mt-6">
       <div className="font-bold text-lg mb-2 text-[#1E88E5]">Update Current Visit</div>
       
+      {/* Doctor Information - Updated to use profile data without digital signature */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <InfoField label="Doctor's Full Name" value={form.doctorName} />
         <InfoField label="License Number" value={form.licenseNumber} />
         <InfoField label="Specialization" value={form.specialization} />
         <InfoField label="Hospital/Clinic" value={form.hospitalName} />
-        <InfoField label="Digital Signature" value={form.digitalSignature} />
         <InfoField label="Date of Visit" value={form.dateOfVisit} />
         <InfoField label="Time of Visit" value={form.timeOfVisit} />
-      </div>
-
-      <div>
-        <div className="text-[#666] text-xs">Visit Type</div>
-        <select name="visitType" value={form.visitType} onChange={handleChange} className="w-full border rounded px-2 py-1">
-          <option>Follow-up</option>
-          <option>Routine checkup</option>
-          <option>Emergency</option>
-          <option>New patient</option>
-        </select>
+        <div>
+          <div className="text-[#666] text-xs">Visit Type</div>
+          <select name="visitType" value={form.visitType} onChange={handleChange} className="w-full border rounded px-2 py-1">
+            <option>Follow-up</option>
+            <option>Routine checkup</option>
+            <option>Emergency</option>
+            <option>New patient</option>
+          </select>
+        </div>
       </div>
 
       <div className="mt-4">
@@ -1073,26 +1082,27 @@ export default function ViewDetails() {
                     </div>
                   </div>
                 </div>
-
-                <div className="border-t border-gray-200 px-6 py-4">
-                  <button onClick={() => setShowDoctorForm(true)} className="w-full bg-[#1E88E5] hover:bg-[#1565C0] text-white font-semibold py-3 rounded-xl flex items-center justify-center gap-2 text-lg">
-                    <svg width="22" height="22" fill="none"><rect x="4" y="4" width="14" height="14" rx="4" stroke="#fff" strokeWidth="1.5"/><path d="M11 8v6M8 11h6" stroke="#fff" strokeWidth="1.5"/></svg>
-                    Update Current Visit
-                  </button>
-                </div>
-
-                {showDoctorForm && (
-                  <div className="fixed inset-0 bg-white z-50 flex flex-col">
-                    <div className="border-b border-gray-200 px-6 py-4">
-                      <button className="absolute top-4 right-6 text-[#1E88E5] text-2xl hover:text-[#1565C0]" onClick={() => setShowDoctorForm(false)}>×</button>
-                      <div className="text-[#1E88E5] font-bold text-xl">Update Current Visit - {patient.fullName}</div>
-                    </div>
-                    <div className="flex-1 overflow-y-auto px-6 py-4">
-                      <DoctorUpdateForm patient={patient} onClose={() => setShowDoctorForm(false)} />
-                    </div>
-                  </div>
-                )}
               </div>
+
+              <div className="flex-shrink-0 border-t border-gray-200 px-6 py-4">
+                <button onClick={() => setShowDoctorForm(true)} className="w-full bg-[#1E88E5] hover:bg-[#1565C0] text-white font-semibold py-3 rounded-xl flex items-center justify-center gap-2 text-lg transition-colors">
+                  <svg width="22" height="22" fill="none"><rect x="4" y="4" width="14" height="14" rx="4" stroke="#fff" strokeWidth="1.5"/><path d="M11 8v6M8 11h6" stroke="#fff" strokeWidth="1.5"/></svg>
+                  Update Current Visit
+                </button>
+              </div>
+
+              {showDoctorForm && (
+                <div className="absolute inset-0 bg-white rounded-xl flex flex-col">
+                  <div className="flex-shrink-0 border-b border-gray-200 px-6 py-4">
+                    <button className="absolute top-4 right-6 text-[#1E88E5] text-2xl hover:text-[#1565C0]" onClick={() => setShowDoctorForm(false)}>×</button>
+                    <div className="text-[#1E88E5] font-bold text-xl">Update Current Visit - {patient.fullName}</div>
+                  </div>
+                  
+                  <div className="flex-1 overflow-y-auto px-6 py-4">
+                    <DoctorUpdateForm patient={patient} onClose={() => setShowDoctorForm(false)} />
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}
