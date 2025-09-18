@@ -34,6 +34,9 @@ dependencies:
   
   # For storing Aadhar verification and ambassador application status
   shared_preferences: ^2.2.2
+  
+  # ✅ Updated provider version
+  provider: ^6.1.1
 
 # Development dependencies
 dev_dependencies:
@@ -55,6 +58,9 @@ flutter:
   assets:
     # Images directory
     - assets/images/
+    
+    # ✅ ADDED: Translation JSON files directory
+    - assets/i18n/
     
     # Specific hospital background image
     - assets/images/Rajagiri_Hospital_Kerala.jpg
