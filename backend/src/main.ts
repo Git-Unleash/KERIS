@@ -1,15 +1,24 @@
 import * as dotenv from 'dotenv';
-
-dotenv.config(); // <-- add this at the very top
+dotenv.config(); // Load environment variables at the very top
 
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   // Enable CORS for frontend (KaiOS, web, etc.)
   app.enableCors();
+
+  // Global validation (for DTOs)
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,            // Strip unknown properties
+      forbidNonWhitelisted: true, // Throw error if extra fields
+      transform: true,            // Auto-transform payloads to DTO instances
+    }),
+  );
 
   // Pick port from .env or fallback to 3000
   const port = process.env.PORT || 3000;
