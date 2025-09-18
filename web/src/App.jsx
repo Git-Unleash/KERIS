@@ -6,11 +6,10 @@ import DoctorDashboard from "./pages/doctor/DoctorDashboard";
 import Layout from "./components/Layout";
 import AddPatient from "./pages/doctor/AddPatient";
 import PatientDetails from "./pages/doctor/PatientDetails";
+import ViewDetails from "./pages/doctor/ViewDetails";
 import Developer from "./devloper";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import Heatmap from "./pages/doctor/Heatmap";
-
-
 
 function App() {
   return (
@@ -26,6 +25,7 @@ function App() {
             </Layout>
           }
         />
+        
         <Route
           path="/doctor/add-patient"
           element={
@@ -34,15 +34,26 @@ function App() {
             </Layout>
           }
         />
+        
         <Route
-  path="/doctor/patient-details"
-  element={
-    <Layout>
-      <PatientDetails />
-    </Layout>
-  }
-/>
-<Route
+          path="/doctor/patient-details"
+          element={
+            <Layout>
+              <PatientDetails />
+            </Layout>
+          }
+        />
+        
+        <Route
+          path="/doctor/view-details"
+          element={
+            <Layout>
+              <ViewDetails />
+            </Layout>
+          }
+        />
+        
+        <Route
           path="/doctor/heatmap"
           element={
             <Layout>
@@ -50,8 +61,10 @@ function App() {
             </Layout>
           }
         />
-      <Route path="/dev" element={<Developer />} />
-      <Route path="/admindash" element={<AdminDashboard />} />
+        
+        <Route path="/dev" element={<Developer />} />
+        
+        <Route path="/admindash" element={<AdminDashboard />} />
       </Routes>
     </Router>
   );
