@@ -1,14 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'camps.dart';
 import 'schemes.dart';
 import 'healthDetails.dart';
 import 'ambassador.dart';
+import 'services/localization_service.dart';
+import 'models/language_model.dart';
 
-void main() => runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // ✅ Initialize localization
+  final localizationService = LocalizationService();
+  await localizationService.loadSavedLanguage();
+  
+  runApp(MyApp(localizationService: localizationService));
+}
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key});
+  final LocalizationService localizationService;
+  
+  const MyApp({super.key, required this.localizationService});
+  
   @override
   State<MyApp> createState() => _MyAppState();
 }
@@ -17,21 +32,77 @@ class _MyAppState extends State<MyApp> {
   String? selectedLanguage;
 
   @override
+  void initState() {
+    super.initState();
+    // Check if language was already selected
+    _checkSavedLanguage();
+  }
+
+  Future<void> _checkSavedLanguage() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedLang = prefs.getString('selected_language');
+    if (savedLang != null) {
+      setState(() {
+        selectedLanguage = _mapLanguageCodeToName(savedLang);
+      });
+    }
+  }
+
+  // ✅ FIXED: Updated to only your 5 languages (removed telugu and bengali)
+  String _mapLanguageCodeToName(String code) {
+    final mapping = {
+      'hi': 'hindi',
+      'ta': 'tamil', 
+      'as': 'assamese',
+      'ml': 'malayalam',
+      'en': 'english'
+    };
+    return mapping[code] ?? 'english';
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: const [
-        Locale('en', 'US'), Locale('hi', 'IN'), Locale('ta', 'IN'),
-        Locale('te', 'IN'), Locale('bn', 'IN'), Locale('gu', 'IN'), Locale('mr', 'IN'),
-      ],
-      home: selectedLanguage == null
-          ? LanguageSelectionPage(onLanguageSelected: (lang) => setState(() => selectedLanguage = lang))
-          : HomePage(language: selectedLanguage!),
+    return ChangeNotifierProvider.value(
+      value: widget.localizationService,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        // ✅ FIXED: Updated to only your 5 languages
+        supportedLocales: const [
+          Locale('en', 'US'), 
+          Locale('hi', 'IN'), 
+          Locale('ta', 'IN'),
+          Locale('as', 'IN'), 
+          Locale('ml', 'IN'),
+        ],
+        home: selectedLanguage == null
+            ? LanguageSelectionPage(
+                onLanguageSelected: (lang) async {
+                  // ✅ FIXED: Map only your 5 languages
+                  final langCodes = {
+                    'hindi': 'hi',
+                    'tamil': 'ta',
+                    'assamese': 'as',
+                    'malayalam': 'ml',
+                    'english': 'en'
+                  };
+                  
+                  final code = langCodes[lang] ?? 'en';
+                  await widget.localizationService.changeLanguage(code);
+                  
+                  setState(() => selectedLanguage = lang);
+                }
+              )
+            : Consumer<LocalizationService>(
+                builder: (context, localization, child) {
+                  return HomePage(language: selectedLanguage!);
+                },
+              ),
+      ),
     );
   }
 }
@@ -40,13 +111,13 @@ class LanguageSelectionPage extends StatelessWidget {
   final Function(String) onLanguageSelected;
   const LanguageSelectionPage({super.key, required this.onLanguageSelected});
 
+  // ✅ FIXED: Updated to only your 5 languages (removed telugu and bengali)
   final List<Map<String, String>> languages = const [
+    {'code': 'english', 'native': 'English', 'english': 'English'},
     {'code': 'hindi', 'native': 'हिंदी', 'english': 'Hindi'},
+    {'code': 'malayalam', 'native': 'മലയാളം', 'english': 'Malayalam'},
     {'code': 'tamil', 'native': 'தமிழ்', 'english': 'Tamil'},
-    {'code': 'telugu', 'native': 'తెలుగు', 'english': 'Telugu'},
-    {'code': 'bengali', 'native': 'বাংলা', 'english': 'Bengali'},
-    {'code': 'gujarati', 'native': 'ગુજરાતી', 'english': 'Gujarati'},
-    {'code': 'marathi', 'native': 'मराठी', 'english': 'Marathi'},
+    {'code': 'assamese', 'native': 'অসমীয়া', 'english': 'Assamese'},
   ];
 
   @override
@@ -85,7 +156,7 @@ class LanguageSelectionPage extends StatelessWidget {
                           ),
                           child: const Text(
                             "KERIS",
-                            style: TextStyle(fontSize: 42, fontWeight: FontWeight.w900, color: Color(0xFF6B73FF), letterSpacing: 3), // ✅ Primary Blue
+                            style: TextStyle(fontSize: 42, fontWeight: FontWeight.w900, color: Color(0xFF6B73FF), letterSpacing: 3),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -94,7 +165,7 @@ class LanguageSelectionPage extends StatelessWidget {
                           decoration: BoxDecoration(color: Colors.white.withOpacity(0.9), borderRadius: BorderRadius.circular(20)),
                           child: const Text(
                             "Kerala Health Initiative System",
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Color(0xFF4A5568)), // ✅ Light text
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Color(0xFF4A5568)),
                           ),
                         ),
                       ],
@@ -113,9 +184,9 @@ class LanguageSelectionPage extends StatelessWidget {
                     ),
                     child: Column(
                       children: [
-                        const Text("Choose Your Language", style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Color(0xFF2D3748))), // ✅ Dark text
+                        const Text("Choose Your Language", style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Color(0xFF2D3748))),
                         const SizedBox(height: 8),
-                        const Text("अपनी भाषा चुनें", style: TextStyle(fontSize: 14, color: Color(0xFF8B93A6))), // ✅ Medium text
+                        const Text("अपनी भाषा चुनें", style: TextStyle(fontSize: 14, color: Color(0xFF8B93A6))),
                         const SizedBox(height: 24),
                         Expanded(
                           child: GridView.builder(
@@ -130,16 +201,16 @@ class LanguageSelectionPage extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(10),
                                 child: Container(
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFBBF0F8), // ✅ Light Blue
+                                    color: const Color(0xFFBBF0F8),
                                     borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(color: const Color(0xFF6B73FF).withOpacity(0.3)), // ✅ Primary Blue border
+                                    border: Border.all(color: const Color(0xFF6B73FF).withOpacity(0.3)),
                                   ),
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Text(lang['native']!, style: const TextStyle(color: Color(0xFF2D3748), fontSize: 15, fontWeight: FontWeight.w600)), // ✅ Dark text
+                                      Text(lang['native']!, style: const TextStyle(color: Color(0xFF2D3748), fontSize: 15, fontWeight: FontWeight.w600)),
                                       const SizedBox(height: 2),
-                                      Text(lang['english']!, style: const TextStyle(color: Color(0xFF8B93A6), fontSize: 11)), // ✅ Medium text
+                                      Text(lang['english']!, style: const TextStyle(color: Color(0xFF8B93A6), fontSize: 11)),
                                     ],
                                   ),
                                 ),
@@ -164,180 +235,332 @@ class HomePage extends StatelessWidget {
   final String language;
   const HomePage({super.key, required this.language});
 
-  Map<String, Map<String, String>> get translations => {
-    'keris': {'hindi': 'केरिस', 'tamil': 'கேরিஸ்', 'telugu': 'కెరిస్', 'bengali': 'কেরিস', 'gujarati': 'કેરિસ', 'marathi': 'केरिस'},
-    'schemes': {'hindi': 'योजनाएं', 'tamil': 'திட்டங்கள்', 'telugu': 'పథకాలు', 'bengali': 'প্রকল্প', 'gujarati': 'યોજનાઓ', 'marathi': 'योजना'},
-    'camps': {'hindi': 'शिविर', 'tamil': 'முகாম்கள்', 'telugu': 'శిबিరాలు', 'bengali': 'ক্যাম্প', 'gujarati': 'કેમ્પ', 'marathi': 'शिबिर'},
-    'chatbot': {'hindi': 'चैटबॉट', 'tamil': 'சாட்பाट்', 'telugu': 'చాట్‌బाట్', 'bengali': 'চ্যাটবট', 'gujarati': 'ચેટબોટ', 'marathi': 'चॅटबॉट'},
-    'profile': {'hindi': 'प्रोफ़ाइल', 'tamil': 'சுयविवरम्', 'telugu': 'ప్రొఫైల్', 'bengali': 'প্রোফাইল', 'gujarati': 'પ્રોફાઇલ', 'marathi': 'प्रोफाइल'},
-    'health_camps': {'hindi': 'स्वास्थ्य शिविर', 'tamil': 'சুகாதார முகাম়কাল', 'telugu': 'ఆరోగ్య శిবిరాలు', 'bengali': 'স্বাস্থ্য শিবির', 'gujarati': 'આરોগ્ય શિબিરો', 'marathi': 'आरोग्य शिबिर'},
-    'ai_assistant': {'hindi': 'एआई सहायক', 'tamil': 'AI உதविয়াळর्', 'telugu': 'AI సहాయকుडు', 'bengali': 'AI সহায়ক', 'gujarati': 'AI સહાయક', 'marathi': 'AI सहाय्यक'},
-    'ambassadors': {'hindi': 'राजदूत', 'tamil': 'தூতর্कळ্', 'telugu': 'రాయబারులు', 'bengali': 'দূত', 'gujarati': 'રાজદૂત', 'marathi': 'राजदूत'},
-  };
-
-  String getTranslation(String key) => translations[key]?[language] ?? key;
-
   void _navigateToHealthDetails(BuildContext context) {
     try {
       Navigator.push(context, MaterialPageRoute(builder: (context) => HealthDetailsPage(language: language)));
     } catch (e) {
+      final localization = Provider.of<LocalizationService>(context, listen: false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Health Profile - Opening Soon!"), backgroundColor: Color(0xFF6B73FF), behavior: SnackBarBehavior.floating), // ✅ Primary Blue
+        SnackBar(
+          content: Text(localization.translate('main_healthProfileOpeningSoon')),
+          backgroundColor: const Color(0xFF6B73FF),
+          behavior: SnackBarBehavior.floating,
+        ),
       );
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FA), // ✅ Background
-      body: Container(
+  // ✅ FIXED: Updated language selector to use only your 5 languages
+  void _showLanguageSelector(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        height: MediaQuery.of(context).size.height * 0.6,
         decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage('assets/images/Rajagiri_Hospital_Kerala.jpg'),
-            fit: BoxFit.cover,
-          ),
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Colors.white.withOpacity(0.85), Colors.white.withOpacity(0.9)],
+        child: Column(
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.symmetric(vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
+              ),
             ),
-          ),
-          child: SafeArea(
-            child: Column(
-              children: [
-                // App Bar
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  child: Row(
-                    children: [
-                      Builder(
-                        builder: (context) => InkWell(
-                          onTap: () => Scaffold.of(context).openDrawer(),
-                          borderRadius: BorderRadius.circular(8),
-                          child: Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFBBF0F8), // ✅ Light Blue
-                              borderRadius: BorderRadius.circular(8),
-                              boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, offset: const Offset(0, 2))],
-                            ),
-                            child: const Icon(Icons.menu, color: Color(0xFF6B73FF), size: 20), // ✅ Primary Blue icon
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: Center(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, offset: const Offset(0, 2))],
-                            ),
-                            child: Text(
-                              getTranslation('keris'),
-                              style: const TextStyle(color: Color(0xFF6B73FF), fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: 1), // ✅ Primary Blue
-                            ),
-                          ),
-                        ),
-                      ),
-                      InkWell(
-                        onTap: () => _navigateToHealthDetails(context),
-                        borderRadius: BorderRadius.circular(8),
-                        child: Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFBBF0F8), // ✅ Light Blue
-                            borderRadius: BorderRadius.circular(8),
-                            boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, offset: const Offset(0, 2))],
-                          ),
-                          child: const Icon(Icons.account_circle_outlined, color: Color(0xFF6B73FF), size: 20), // ✅ Primary Blue icon
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                // Main Content
-                Expanded(
-                  child: SingleChildScrollView(
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text(
+                'Choose Language',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFF2D3748)),
+              ),
+            ),
+            Expanded(
+              child: Consumer<LocalizationService>(
+                builder: (context, localization, child) {
+                  return ListView.builder(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Column(
-                      children: [
-                        // Hero Section
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(28),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [BoxShadow(color: const Color(0xFFBBF0F8).withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 4))], // ✅ Light Blue shadow
-                          ),
-                          child: Column(
-                            children: [
-                              Text(
-                                getTranslation('keris'),
-                                style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w700, color: Color(0xFF6B73FF), letterSpacing: 2), // ✅ Primary Blue
+                    itemCount: localization.supportedLanguages.length,
+                    itemBuilder: (context, index) {
+                      final lang = localization.supportedLanguages[index];
+                      final isSelected = localization.currentLanguage.code == lang.code;
+                      
+                      // ✅ FIXED: Flag mapping for only your 5 languages
+                      final flags = {
+                        'en': '🇺🇸',
+                        'ml': '🇮🇳',
+                        'ta': '🇮🇳',
+                        'hi': '🇮🇳',
+                        'as': '🇮🇳',
+                      };
+                      
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        child: InkWell(
+                          onTap: () async {
+                            await localization.changeLanguage(lang.code);
+                            Navigator.pop(context);
+                          },
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: isSelected ? const Color(0xFF6B73FF) : const Color(0xFFBBF0F8),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: isSelected ? const Color(0xFF6B73FF) : Colors.transparent,
+                                width: 2,
                               ),
-                              const SizedBox(height: 12),
-                              const Text("Kerala Health Initiative System", style: TextStyle(fontSize: 14, color: Color(0xFF8B93A6), fontWeight: FontWeight.w500)), // ✅ Medium text
-                              const SizedBox(height: 16),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                decoration: BoxDecoration(color: const Color(0xFFBBF0F8), borderRadius: BorderRadius.circular(20)), // ✅ Light Blue background
-                                child: const Text("🏥 Connecting Communities with Healthcare", style: TextStyle(fontSize: 12, color: Color(0xFF2D3748), fontWeight: FontWeight.w500)), // ✅ Dark text
-                              ),
-                            ],
+                            ),
+                            child: Row(
+                              children: [
+                                Text(
+                                  flags[lang.code] ?? '🇮🇳',
+                                  style: const TextStyle(fontSize: 24),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        lang.nativeName,
+                                        style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
+                                          color: isSelected ? Colors.white : const Color(0xFF2D3748),
+                                        ),
+                                      ),
+                                      Text(
+                                        lang.name,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: isSelected ? Colors.white70 : const Color(0xFF8B93A6),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                if (isSelected)
+                                  const Icon(Icons.check_circle, color: Colors.white),
+                              ],
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 24),
-                        // Action Cards
-                        Row(
-                          children: [
-                            Expanded(child: _buildActionCard(context, Icons.local_hospital_outlined, getTranslation('health_camps'), "Find Nearby Camps", () => Navigator.push(context, MaterialPageRoute(builder: (context) => CampsPage(language: language))))),
-                            const SizedBox(width: 12),
-                            Expanded(child: _buildActionCard(context, Icons.smart_toy_outlined, getTranslation('ai_assistant'), "Chat with AI", () => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("${getTranslation('ai_assistant')} - Coming Soon!"), backgroundColor: const Color(0xFF6B73FF), behavior: SnackBarBehavior.floating)))), // ✅ Primary Blue
-                          ],
-                        ),
-                        const SizedBox(height: 24),
-                        // Stats Card
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(24),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF6B73FF), // ✅ Primary Blue
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [BoxShadow(color: const Color(0xFF6B73FF).withOpacity(0.3), blurRadius: 12, offset: const Offset(0, 4))], // ✅ Primary Blue shadow
-                          ),
-                          child: Column(
-                            children: [
-                              const Text("Health Impact", style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600)),
-                              const SizedBox(height: 16),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                children: [
-                                  _buildStatItem("50+", "Active Camps"),
-                                  _buildStatItem("10K+", "People Served"),
-                                  _buildStatItem("24/7", "Support"),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 32),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+                      );
+                    },
+                  );
+                },
+              ),
             ),
-          ),
+          ],
         ),
       ),
-      drawer: _buildDrawer(context),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<LocalizationService>(
+      builder: (context, localization, child) {
+        return Scaffold(
+          backgroundColor: const Color(0xFFF8F9FA),
+          body: Container(
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage('assets/images/Rajagiri_Hospital_Kerala.jpg'),
+                fit: BoxFit.cover,
+              ),
+            ),
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.white.withOpacity(0.85), Colors.white.withOpacity(0.9)],
+                ),
+              ),
+              child: SafeArea(
+                child: Column(
+                  children: [
+                    // App Bar
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      child: Row(
+                        children: [
+                          Builder(
+                            builder: (context) => InkWell(
+                              onTap: () => Scaffold.of(context).openDrawer(),
+                              borderRadius: BorderRadius.circular(8),
+                              child: Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFBBF0F8),
+                                  borderRadius: BorderRadius.circular(8),
+                                  boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, offset: const Offset(0, 2))],
+                                ),
+                                child: const Icon(Icons.menu, color: Color(0xFF6B73FF), size: 20),
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: Center(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, offset: const Offset(0, 2))],
+                                ),
+                                child: Text(
+                                  localization.translate('main_keris'),
+                                  style: const TextStyle(color: Color(0xFF6B73FF), fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: 1),
+                                ),
+                              ),
+                            ),
+                          ),
+                          // Language selector button
+                          InkWell(
+                            onTap: () => _showLanguageSelector(context),
+                            borderRadius: BorderRadius.circular(8),
+                            child: Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFBBF0F8),
+                                borderRadius: BorderRadius.circular(8),
+                                boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, offset: const Offset(0, 2))],
+                              ),
+                              child: const Icon(Icons.language, color: Color(0xFF6B73FF), size: 20),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          InkWell(
+                            onTap: () => _navigateToHealthDetails(context),
+                            borderRadius: BorderRadius.circular(8),
+                            child: Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFBBF0F8),
+                                borderRadius: BorderRadius.circular(8),
+                                boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, offset: const Offset(0, 2))],
+                              ),
+                              child: const Icon(Icons.account_circle_outlined, color: Color(0xFF6B73FF), size: 20),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    // Main Content
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Column(
+                          children: [
+                            // Hero Section
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(28),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [BoxShadow(color: const Color(0xFFBBF0F8).withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 4))],
+                              ),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    localization.translate('main_keris'),
+                                    style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w700, color: Color(0xFF6B73FF), letterSpacing: 2),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    localization.translate('main_kerisFullName'),
+                                    style: const TextStyle(fontSize: 14, color: Color(0xFF8B93A6), fontWeight: FontWeight.w500),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                    decoration: BoxDecoration(color: const Color(0xFFBBF0F8), borderRadius: BorderRadius.circular(20)),
+                                    child: Text(
+                                      localization.translate('main_connectingCommunities'),
+                                      style: const TextStyle(fontSize: 12, color: Color(0xFF2D3748), fontWeight: FontWeight.w500),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            // Action Cards
+                            Row(
+                              children: [
+                                Expanded(child: _buildActionCard(
+                                  context,
+                                  Icons.local_hospital_outlined,
+                                  localization.translate('main_camps'),
+                                  localization.translate('main_findNearbyCamps'),
+                                  () => Navigator.push(context, MaterialPageRoute(builder: (context) => CampsPage(language: language)))
+                                )),
+                                const SizedBox(width: 12),
+                                Expanded(child: _buildActionCard(
+                                  context,
+                                  Icons.smart_toy_outlined,
+                                  localization.translate('main_aiAssistent'),
+                                  localization.translate('main_chatWithAi'),
+                                  () => ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(localization.translate('main_aiAssistantComingSoon')),
+                                      backgroundColor: const Color(0xFF6B73FF),
+                                      behavior: SnackBarBehavior.floating,
+                                    )
+                                  )
+                                )),
+                              ],
+                            ),
+                            const SizedBox(height: 24),
+                            // Stats Card
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(24),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF6B73FF),
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [BoxShadow(color: const Color(0xFF6B73FF).withOpacity(0.3), blurRadius: 12, offset: const Offset(0, 4))],
+                              ),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    localization.translate('main_healthImpact'),
+                                    style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w600),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                    children: [
+                                      _buildStatItem(localization.translate('main_activeCamps'), localization.translate('main_activeCampsLabel')),
+                                      _buildStatItem(localization.translate('main_tenKPlusPeople'), localization.translate('main_peopleServed')),
+                                      _buildStatItem(localization.translate('main_twentyFourSeven'), localization.translate('main_support')),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 32),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          drawer: _buildDrawer(context, localization),
+        );
+      },
     );
   }
 
@@ -348,24 +571,24 @@ class HomePage extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFFBBF0F8), // ✅ Light Blue background
+          color: const Color(0xFFBBF0F8),
           borderRadius: BorderRadius.circular(12),
-          boxShadow: [BoxShadow(color: const Color(0xFFBBF0F8).withOpacity(0.4), blurRadius: 20, offset: const Offset(0, 8))], // ✅ Light Blue shadow
+          boxShadow: [BoxShadow(color: const Color(0xFFBBF0F8).withOpacity(0.4), blurRadius: 20, offset: const Offset(0, 8))],
         ),
         child: Column(
           children: [
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF6B73FF), // ✅ Primary Blue
+                color: const Color(0xFF6B73FF),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Icon(icon, color: Colors.white, size: 24),
             ),
             const SizedBox(height: 12),
-            Text(title, style: const TextStyle(color: Color(0xFF2D3748), fontSize: 14, fontWeight: FontWeight.w600), textAlign: TextAlign.center), // ✅ Dark text
+            Text(title, style: const TextStyle(color: Color(0xFF2D3748), fontSize: 14, fontWeight: FontWeight.w600), textAlign: TextAlign.center),
             const SizedBox(height: 4),
-            Text(subtitle, style: const TextStyle(color: Color(0xFF8B93A6), fontSize: 11, fontWeight: FontWeight.w500), textAlign: TextAlign.center), // ✅ Medium text
+            Text(subtitle, style: const TextStyle(color: Color(0xFF8B93A6), fontSize: 11, fontWeight: FontWeight.w500), textAlign: TextAlign.center),
           ],
         ),
       ),
@@ -377,12 +600,12 @@ class HomePage extends StatelessWidget {
       children: [
         Text(number, style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w700)),
         const SizedBox(height: 4),
-        Text(label, style: const TextStyle(color: Colors.white, fontSize: 11)), // ✅ White text
+        Text(label, style: const TextStyle(color: Colors.white, fontSize: 11)),
       ],
     );
   }
 
-  Widget _buildDrawer(BuildContext context) {
+  Widget _buildDrawer(BuildContext context, LocalizationService localization) {
     return Drawer(
       child: Container(
         decoration: const BoxDecoration(
@@ -396,36 +619,42 @@ class HomePage extends StatelessWidget {
               Container(
                 height: 100,
                 padding: const EdgeInsets.all(20),
-                decoration: const BoxDecoration(color: Color(0xFF6B73FF)), // ✅ Primary Blue
+                decoration: const BoxDecoration(color: Color(0xFF6B73FF)),
                 child: SafeArea(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(getTranslation('keris'), style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: 1)),
-                      const Text("Kerala Health Initiative", style: TextStyle(color: Colors.white, fontSize: 12)), // ✅ White text
+                      Text(localization.translate('main_keris'), style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: 1)),
+                      Text(localization.translate('main_keralaHealthInitiative'), style: const TextStyle(color: Colors.white, fontSize: 12)),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 12),
-              _buildDrawerItem(context, Icons.account_balance_outlined, getTranslation('schemes'), () {
+              _buildDrawerItem(context, Icons.account_balance_outlined, localization.translate('main_schemes'), () {
                 Navigator.pop(context);
                 Navigator.push(context, MaterialPageRoute(builder: (context) => SchemesPage(language: language)));
               }),
-              _buildDrawerItem(context, Icons.local_hospital_outlined, getTranslation('camps'), () {
+              _buildDrawerItem(context, Icons.local_hospital_outlined, localization.translate('main_camps'), () {
                 Navigator.pop(context);
                 Navigator.push(context, MaterialPageRoute(builder: (context) => CampsPage(language: language)));
               }),
-              _buildDrawerItem(context, Icons.people_outline, getTranslation('ambassadors'), () {
+              _buildDrawerItem(context, Icons.people_outline, localization.translate('main_ambassadors'), () {
                 Navigator.pop(context);
                 Navigator.push(context, MaterialPageRoute(builder: (context) => AmbassadorPage(language: language)));
               }),
-              _buildDrawerItem(context, Icons.smart_toy_outlined, getTranslation('chatbot'), () {
+              _buildDrawerItem(context, Icons.smart_toy_outlined, localization.translate('main_chatbot'), () {
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("${getTranslation('chatbot')} - Coming Soon!"), backgroundColor: const Color(0xFF6B73FF), behavior: SnackBarBehavior.floating)); // ✅ Primary Blue
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(localization.translate('main_chatbotComingSoon')),
+                    backgroundColor: const Color(0xFF6B73FF),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
               }),
-              _buildDrawerItem(context, Icons.account_circle_outlined, getTranslation('profile'), () {
+              _buildDrawerItem(context, Icons.account_circle_outlined, localization.translate('main_profile'), () {
                 Navigator.pop(context);
                 _navigateToHealthDetails(context);
               }),
@@ -448,20 +677,20 @@ class HomePage extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.9),
               borderRadius: BorderRadius.circular(8),
-              boxShadow: [BoxShadow(color: const Color(0xFFBBF0F8).withOpacity(0.3), blurRadius: 4, offset: const Offset(0, 2))], // ✅ Light Blue shadow
-              border: Border.all(color: const Color(0xFFBBF0F8).withOpacity(0.5)), // ✅ Light Blue border
+              boxShadow: [BoxShadow(color: const Color(0xFFBBF0F8).withOpacity(0.3), blurRadius: 4, offset: const Offset(0, 2))],
+              border: Border.all(color: const Color(0xFFBBF0F8).withOpacity(0.5)),
             ),
             child: ListTile(
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6B73FF), // ✅ Primary Blue
+                  color: const Color(0xFF6B73FF),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Icon(icon, color: Colors.white, size: 18),
               ),
-              title: Text(title, style: const TextStyle(color: Color(0xFF2D3748), fontSize: 14, fontWeight: FontWeight.w500)), // ✅ Dark text
-              trailing: const Icon(Icons.arrow_forward_ios, color: Color(0xFF6B73FF), size: 12), // ✅ Primary Blue arrow
+              title: Text(title, style: const TextStyle(color: Color(0xFF2D3748), fontSize: 14, fontWeight: FontWeight.w500)),
+              trailing: const Icon(Icons.arrow_forward_ios, color: Color(0xFF6B73FF), size: 12),
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             ),
           ),
