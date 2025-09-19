@@ -7,5 +7,6 @@ import { UsersModule } from './users/users.module';
     HistoryModule, // Imports all the history feature logic
     UsersModule,   // Imports all the user feature logic
   ],
+  exports: [HistoryModule],
 })
 export class ChatbotModule {}

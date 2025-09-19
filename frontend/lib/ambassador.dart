@@ -12,17 +12,18 @@ import 'main.dart'; // ADDED FOR PROPER NAVIGATION TO HOMEPAGE
 class AmbassadorPage extends StatefulWidget {
   final String language;
   const AmbassadorPage({super.key, required this.language});
-  
+
   @override
   State<AmbassadorPage> createState() => _AmbassadorPageState();
 }
 
-class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStateMixin {
+class _AmbassadorPageState extends State<AmbassadorPage>
+    with TickerProviderStateMixin {
   bool _hasApplied = false;
   bool _isLoading = true; // Start with loading state
   bool _isApproved = false;
   late AnimationController _animationController;
-  
+
   // Ambassador statistics
   int _activeAmbassadors = 147;
   double _averageEarning = 18500;
@@ -54,7 +55,7 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
       _completedTasks = prefs.getInt('ambassador_completed_tasks') ?? 0;
       _totalEarnings = prefs.getDouble('ambassador_earnings') ?? 0.0;
       _trustScore = prefs.getDouble('ambassador_trust_score') ?? 87.5;
-      
+
       // Dynamic stats based on performance
       if (_completedTasks > 0) {
         _activeAmbassadors = 147 + (_completedTasks * 2);
@@ -65,27 +66,26 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
 
   Future<void> _checkApplicationStatus() async {
     setState(() => _isLoading = true);
-    
+
     try {
       final prefs = await SharedPreferences.getInstance();
-      
+
       // Check if ambassador data exists (registered)
       final ambassadorDataString = prefs.getString('ambassador_data');
       final hasApplied = prefs.getBool('ambassador_applied') ?? false;
       final isApproved = prefs.getBool('ambassador_approved') ?? false;
-      
+
       setState(() {
         _hasApplied = hasApplied || (ambassadorDataString != null);
         _isApproved = isApproved || (ambassadorDataString != null);
         _isLoading = false;
       });
-      
+
       print('✅ Ambassador Status Check:');
       print('  - Has Ambassador Data: ${ambassadorDataString != null}');
       print('  - Has Applied: $hasApplied');
       print('  - Is Approved: $isApproved');
       print('  - Final Status: Applied=$_hasApplied, Approved=$_isApproved');
-      
     } catch (e) {
       print('❌ Error checking ambassador status: $e');
       setState(() {
@@ -102,7 +102,10 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
-          builder: (context) => MyApp(localizationService: null,),
+          builder: (context) => MyApp(
+            localizationService:
+                Provider.of<LocalizationService>(context, listen: false),
+          ),
         ),
         (route) => false, // Remove all previous routes
       );
@@ -172,7 +175,10 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
               padding: EdgeInsets.all(16),
               child: Text(
                 'Choose Language',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF2D3748)),
+                style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF2D3748)),
               ),
             ),
             Expanded(
@@ -183,12 +189,17 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                     itemCount: localization.supportedLanguages.length,
                     itemBuilder: (context, index) {
                       final lang = localization.supportedLanguages[index];
-                      final isSelected = localization.currentLanguage.code == lang.code;
-                      
+                      final isSelected =
+                          localization.currentLanguage.code == lang.code;
+
                       final flags = {
-                        'en': '🇺🇸', 'ml': '🇮🇳', 'ta': '🇮🇳', 'hi': '🇮🇳', 'as': '🇮🇳',
+                        'en': '🇺🇸',
+                        'ml': '🇮🇳',
+                        'ta': '🇮🇳',
+                        'hi': '🇮🇳',
+                        'as': '🇮🇳',
                       };
-                      
+
                       return Container(
                         margin: const EdgeInsets.only(bottom: 10),
                         child: InkWell(
@@ -200,41 +211,52 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                           child: Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: isSelected ? const Color(0xFF6B73FF) : const Color(0xFFBBF0F8),
+                              color: isSelected
+                                  ? const Color(0xFF6B73FF)
+                                  : const Color(0xFFBBF0F8),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: isSelected ? const Color(0xFF6B73FF) : Colors.transparent,
+                                color: isSelected
+                                    ? const Color(0xFF6B73FF)
+                                    : Colors.transparent,
                                 width: 2,
                               ),
                             ),
                             child: Row(
                               children: [
-                                Text(flags[lang.code] ?? '🇮🇳', style: const TextStyle(fontSize: 18)),
+                                Text(flags[lang.code] ?? '🇮🇳',
+                                    style: const TextStyle(fontSize: 18)),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         lang.nativeName,
                                         style: TextStyle(
                                           fontSize: 14,
                                           fontWeight: FontWeight.bold,
-                                          color: isSelected ? Colors.white : const Color(0xFF2D3748),
+                                          color: isSelected
+                                              ? Colors.white
+                                              : const Color(0xFF2D3748),
                                         ),
                                       ),
                                       Text(
                                         lang.name,
                                         style: TextStyle(
                                           fontSize: 11,
-                                          color: isSelected ? Colors.white70 : const Color(0xFF8B93A6),
+                                          color: isSelected
+                                              ? Colors.white70
+                                              : const Color(0xFF8B93A6),
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
                                 if (isSelected)
-                                  const Icon(Icons.check_circle, color: Colors.white, size: 18),
+                                  const Icon(Icons.check_circle,
+                                      color: Colors.white, size: 18),
                               ],
                             ),
                           ),
@@ -265,7 +287,8 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
             body: Container(
               decoration: const BoxDecoration(
                 image: DecorationImage(
-                  image: AssetImage('assets/images/Rajagiri_Hospital_Kerala.jpg'),
+                  image:
+                      AssetImage('assets/images/Rajagiri_Hospital_Kerala.jpg'),
                   fit: BoxFit.cover,
                 ),
               ),
@@ -301,7 +324,8 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                             Row(
                               children: [
                                 GestureDetector(
-                                  onTap: _navigateBackToHome, // FIXED NAVIGATION TO HOMEPAGE
+                                  onTap:
+                                      _navigateBackToHome, // FIXED NAVIGATION TO HOMEPAGE
                                   child: Container(
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
@@ -315,7 +339,6 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                     ),
                                   ),
                                 ),
-                                
                                 Expanded(
                                   child: Center(
                                     child: Column(
@@ -339,7 +362,6 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                     ),
                                   ),
                                 ),
-                                
                                 GestureDetector(
                                   onTap: () => _showLanguageSelector(context),
                                   child: Container(
@@ -355,11 +377,14 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                     ),
                                   ),
                                 ),
-                                
                                 const SizedBox(width: 8),
-                                
                                 GestureDetector(
-                                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => HealthDetailsPage(language: widget.language))),
+                                  onTap: () => Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (context) =>
+                                              HealthDetailsPage(
+                                                  language: widget.language))),
                                   child: Container(
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
@@ -375,7 +400,7 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                 ),
                               ],
                             ),
-                            
+
                             // Ambassador Status
                             if (_isApproved) ...[
                               const SizedBox(height: 12),
@@ -383,13 +408,17 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(
-                                    colors: [Color(0xFFA7F3D0), Color(0xFFBBF7D0)],
+                                    colors: [
+                                      Color(0xFFA7F3D0),
+                                      Color(0xFFBBF7D0)
+                                    ],
                                   ),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.shield, color: Color(0xFF059669), size: 16),
+                                    const Icon(Icons.shield,
+                                        color: Color(0xFF059669), size: 16),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
@@ -401,7 +430,8 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                         ),
                                       ),
                                     ),
-                                    const Icon(Icons.check_circle, color: Color(0xFF059669), size: 16),
+                                    const Icon(Icons.check_circle,
+                                        color: Color(0xFF059669), size: 16),
                                   ],
                                 ),
                               ),
@@ -409,16 +439,17 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                           ],
                         ),
                       ),
-                      
+
                       // Loading State
-                      if (_isLoading) 
+                      if (_isLoading)
                         Expanded(
                           child: Center(
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 const CircularProgressIndicator(
-                                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF6B73FF)),
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                      Color(0xFF6B73FF)),
                                 ),
                                 const SizedBox(height: 16),
                                 Text(
@@ -448,7 +479,8 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                     borderRadius: BorderRadius.circular(12),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: const Color(0xFFBBF0F8).withOpacity(0.3),
+                                        color: const Color(0xFFBBF0F8)
+                                            .withOpacity(0.3),
                                         blurRadius: 8,
                                         offset: const Offset(0, 4),
                                       ),
@@ -460,7 +492,8 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                         padding: const EdgeInsets.all(12),
                                         decoration: BoxDecoration(
                                           color: const Color(0xFFBBF0F8),
-                                          borderRadius: BorderRadius.circular(30),
+                                          borderRadius:
+                                              BorderRadius.circular(30),
                                         ),
                                         child: const Icon(
                                           Icons.people_outline,
@@ -468,9 +501,9 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                           size: 28,
                                         ),
                                       ),
-                                      
+
                                       const SizedBox(height: 16),
-                                      
+
                                       const Text(
                                         'What is a KERIS Ambassador?',
                                         style: TextStyle(
@@ -480,9 +513,9 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                         ),
                                         textAlign: TextAlign.center,
                                       ),
-                                      
+
                                       const SizedBox(height: 12),
-                                      
+
                                       const Text(
                                         'Community health champions who help migrant workers access healthcare services, connect them to health camps, and get rewarded for verified social impact.',
                                         style: TextStyle(
@@ -492,17 +525,22 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                         ),
                                         textAlign: TextAlign.center,
                                       ),
-                                      
+
                                       // Performance metrics (if ambassador)
-                                      if (_isApproved && _completedTasks > 0) ...[
+                                      if (_isApproved &&
+                                          _completedTasks > 0) ...[
                                         const SizedBox(height: 16),
                                         Container(
                                           padding: const EdgeInsets.all(12),
                                           decoration: BoxDecoration(
                                             gradient: const LinearGradient(
-                                              colors: [Color(0xFFBBF0F8), Color(0xFFE0F7FF)],
+                                              colors: [
+                                                Color(0xFFBBF0F8),
+                                                Color(0xFFE0F7FF)
+                                              ],
                                             ),
-                                            borderRadius: BorderRadius.circular(8),
+                                            borderRadius:
+                                                BorderRadius.circular(8),
                                           ),
                                           child: Row(
                                             children: [
@@ -513,21 +551,28 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                                       '₹${_totalEarnings.toStringAsFixed(0)}',
                                                       style: const TextStyle(
                                                         fontSize: 16,
-                                                        fontWeight: FontWeight.bold,
-                                                        color: Color(0xFF6B73FF),
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        color:
+                                                            Color(0xFF6B73FF),
                                                       ),
                                                     ),
                                                     const Text(
                                                       'Total Earned',
                                                       style: TextStyle(
                                                         fontSize: 10,
-                                                        color: Color(0xFF6B73FF),
+                                                        color:
+                                                            Color(0xFF6B73FF),
                                                       ),
                                                     ),
                                                   ],
                                                 ),
                                               ),
-                                              Container(width: 1, height: 24, color: const Color(0xFF6B73FF)),
+                                              Container(
+                                                  width: 1,
+                                                  height: 24,
+                                                  color:
+                                                      const Color(0xFF6B73FF)),
                                               Expanded(
                                                 child: Column(
                                                   children: [
@@ -535,21 +580,28 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                                       '${_completedTasks}',
                                                       style: const TextStyle(
                                                         fontSize: 16,
-                                                        fontWeight: FontWeight.bold,
-                                                        color: Color(0xFF6B73FF),
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        color:
+                                                            Color(0xFF6B73FF),
                                                       ),
                                                     ),
                                                     const Text(
                                                       'Tasks Done',
                                                       style: TextStyle(
                                                         fontSize: 10,
-                                                        color: Color(0xFF6B73FF),
+                                                        color:
+                                                            Color(0xFF6B73FF),
                                                       ),
                                                     ),
                                                   ],
                                                 ),
                                               ),
-                                              Container(width: 1, height: 24, color: const Color(0xFF6B73FF)),
+                                              Container(
+                                                  width: 1,
+                                                  height: 24,
+                                                  color:
+                                                      const Color(0xFF6B73FF)),
                                               Expanded(
                                                 child: Column(
                                                   children: [
@@ -557,15 +609,18 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                                       '${_trustScore.toStringAsFixed(0)}%',
                                                       style: const TextStyle(
                                                         fontSize: 16,
-                                                        fontWeight: FontWeight.bold,
-                                                        color: Color(0xFF6B73FF),
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        color:
+                                                            Color(0xFF6B73FF),
                                                       ),
                                                     ),
                                                     const Text(
                                                       'Trust Score',
                                                       style: TextStyle(
                                                         fontSize: 10,
-                                                        color: Color(0xFF6B73FF),
+                                                        color:
+                                                            Color(0xFF6B73FF),
                                                       ),
                                                     ),
                                                   ],
@@ -578,14 +633,14 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                     ],
                                   ),
                                 ),
-                                
+
                                 const SizedBox(height: 16),
-                                
+
                                 // Action Buttons - FIXED LOGIC
                                 _buildActionButtons(localization),
-                                
+
                                 const SizedBox(height: 16),
-                                
+
                                 // Core Ambassador Tasks - Mobile Optimized
                                 Container(
                                   width: double.infinity,
@@ -595,14 +650,16 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                     borderRadius: BorderRadius.circular(12),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: const Color(0xFFBBF0F8).withOpacity(0.3),
+                                        color: const Color(0xFFBBF0F8)
+                                            .withOpacity(0.3),
                                         blurRadius: 8,
                                         offset: const Offset(0, 4),
                                       ),
                                     ],
                                   ),
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Row(
                                         children: [
@@ -617,10 +674,12 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                             ),
                                           ),
                                           Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 6, vertical: 2),
                                             decoration: BoxDecoration(
                                               color: const Color(0xFFA7F3D0),
-                                              borderRadius: BorderRadius.circular(6),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
                                             ),
                                             child: const Text(
                                               'Verified Work',
@@ -633,19 +692,29 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                           ),
                                         ],
                                       ),
-                                      
                                       const SizedBox(height: 12),
-                                      
-                                      _buildTaskItem('🏥 Bring migrant workers to health camps', '₹400 per camp', true),
-                                      _buildTaskItem('📋 Help workers register for PM-JAY/AWAZ', '₹250 per 5 people', true),
-                                      _buildTaskItem('📞 Follow-up calls on affected patients', '₹100 per verified call', true),
-                                      _buildTaskItem('🚨 Report health emergencies in community', '₹200 per verified report', true),
+                                      _buildTaskItem(
+                                          '🏥 Bring migrant workers to health camps',
+                                          '₹400 per camp',
+                                          true),
+                                      _buildTaskItem(
+                                          '📋 Help workers register for PM-JAY/AWAZ',
+                                          '₹250 per 5 people',
+                                          true),
+                                      _buildTaskItem(
+                                          '📞 Follow-up calls on affected patients',
+                                          '₹100 per verified call',
+                                          true),
+                                      _buildTaskItem(
+                                          '🚨 Report health emergencies in community',
+                                          '₹200 per verified report',
+                                          true),
                                     ],
                                   ),
                                 ),
-                                
+
                                 const SizedBox(height: 16),
-                                
+
                                 // Statistics - Mobile Layout
                                 Row(
                                   children: [
@@ -654,10 +723,12 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                         padding: const EdgeInsets.all(16),
                                         decoration: BoxDecoration(
                                           color: const Color(0xFF6B73FF),
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                           boxShadow: [
                                             BoxShadow(
-                                              color: const Color(0xFF6B73FF).withOpacity(0.3),
+                                              color: const Color(0xFF6B73FF)
+                                                  .withOpacity(0.3),
                                               blurRadius: 8,
                                               offset: const Offset(0, 4),
                                             ),
@@ -685,10 +756,15 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                             ),
                                             const SizedBox(height: 4),
                                             Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 4,
+                                                      vertical: 2),
                                               decoration: BoxDecoration(
-                                                color: Colors.white.withOpacity(0.2),
-                                                borderRadius: BorderRadius.circular(3),
+                                                color: Colors.white
+                                                    .withOpacity(0.2),
+                                                borderRadius:
+                                                    BorderRadius.circular(3),
                                               ),
                                               child: const Text(
                                                 '+12% this month',
@@ -702,18 +778,18 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                         ),
                                       ),
                                     ),
-                                    
                                     const SizedBox(width: 12),
-                                    
                                     Expanded(
                                       child: Container(
                                         padding: const EdgeInsets.all(16),
                                         decoration: BoxDecoration(
                                           color: const Color(0xFFBBF0F8),
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                           boxShadow: [
                                             BoxShadow(
-                                              color: const Color(0xFFBBF0F8).withOpacity(0.3),
+                                              color: const Color(0xFFBBF0F8)
+                                                  .withOpacity(0.3),
                                               blurRadius: 8,
                                               offset: const Offset(0, 4),
                                             ),
@@ -741,10 +817,15 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                             ),
                                             const SizedBox(height: 4),
                                             Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 4,
+                                                      vertical: 2),
                                               decoration: BoxDecoration(
-                                                color: const Color(0xFF6B73FF).withOpacity(0.1),
-                                                borderRadius: BorderRadius.circular(3),
+                                                color: const Color(0xFF6B73FF)
+                                                    .withOpacity(0.1),
+                                                borderRadius:
+                                                    BorderRadius.circular(3),
                                               ),
                                               child: const Text(
                                                 'Per verified task',
@@ -761,7 +842,7 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                                     ),
                                   ],
                                 ),
-                                
+
                                 const SizedBox(height: 30),
                               ],
                             ),
@@ -795,7 +876,8 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
             backgroundColor: const Color(0xFF6B73FF),
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
         ),
       );
@@ -816,13 +898,12 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                 backgroundColor: const Color(0xFF6B73FF),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10)),
               ),
             ),
           ),
-          
           const SizedBox(height: 12),
-          
           Row(
             children: [
               Expanded(
@@ -850,9 +931,7 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
               ),
             ],
           ),
-          
           const SizedBox(height: 12),
-          
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
@@ -866,7 +945,8 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
                 foregroundColor: const Color(0xFF6B73FF),
                 side: const BorderSide(color: Color(0xFF6B73FF), width: 2),
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10)),
               ),
             ),
           ),
@@ -882,9 +962,9 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
       decoration: BoxDecoration(
         color: const Color(0xFFBBF0F8),
         borderRadius: BorderRadius.circular(8),
-        border: isVerified 
-          ? Border.all(color: const Color(0xFF059669), width: 1)
-          : null,
+        border: isVerified
+            ? Border.all(color: const Color(0xFF059669), width: 1)
+            : null,
       ),
       child: Row(
         children: [
