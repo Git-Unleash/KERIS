@@ -16,6 +16,7 @@ dependencies:
   flutter:
     sdk: flutter
   
+  
   # For internationalization and localization support
   flutter_localizations:
     sdk: flutter
@@ -32,11 +33,20 @@ dependencies:
   # Material Design icons
   cupertino_icons: ^1.0.8
   
-  # For storing Aadhar verification and ambassador application status
+  # For storing user authentication and app data
   shared_preferences: ^2.2.2
   
-  # ✅ Updated provider version
+  # For state management and localization
   provider: ^6.1.1
+
+  
+  
+  # ✅ NEW: For HTTP requests (Aadhaar verification, signup, API calls)
+  http: ^1.1.0
+  camera: ^0.11.2
+  image_picker: ^1.2.0
+  geocoding: ^4.0.0
+  permission_handler: ^12.0.1
 
 # Development dependencies
 dev_dependencies:
@@ -59,7 +69,7 @@ flutter:
     # Images directory
     - assets/images/
     
-    # ✅ ADDED: Translation JSON files directory
+    # Translation JSON files directory
     - assets/i18n/
     
     # Specific hospital background image
