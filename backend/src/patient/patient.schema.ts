@@ -1,3 +1,4 @@
+// src/patients/schemas/patient.schema.ts
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
 
@@ -20,37 +21,37 @@ export class Patient {
   @Prop({ required: true, unique: true })
   phone: string;
 
-  @Prop()
+  @Prop({ default: '' })
   address: string;
 
-  @Prop()
+  @Prop({ default: '' })
   language: string;
 
-  @Prop()
+  @Prop({ default: '' })
   bloodGroup: string;
 
-  @Prop()
+  @Prop({ default: '' })
   height: string;
 
-  @Prop()
+  @Prop({ default: '' })
   weight: string;
 
-  @Prop()
+  @Prop({ default: '' })
   allergies: string;
 
-  @Prop()
+  @Prop({ default: '' })
   medications: string;
 
-  @Prop()
+  @Prop({ default: '' })
   complaint: string;
 
-  @Prop()
+  @Prop({ default: '' })
   symptoms: string;
 
-  @Prop()
+  @Prop({ default: '' })
   emergencyName: string;
 
-  @Prop()
+  @Prop({ default: '' })
   emergencyPhone: string;
 
   @Prop({ default: true })
@@ -59,7 +60,7 @@ export class Patient {
   @Prop({ default: true })
   consent2: boolean;
 
-  @Prop([String])
+  @Prop({ type: [String], default: [] })
   fileUrls: string[];
 
   @Prop({ default: 'Stable' })
@@ -69,7 +70,39 @@ export class Patient {
   lastVisit: Date;
 
   @Prop({ unique: true })
-  healthId: string; // KL-MIG-2024-XXX
+  healthId: string;
+
+  // Required business fields
+  @Prop({ required: true })
+  occupation: string;
+
+  @Prop({ required: true })
+  homeState: string;
+
+  @Prop({ required: true })
+  habits: string;
+
+  @Prop({ required: true })
+  workEnvironmentType: string;
+
+  // Family history with defaults so keys always present
+  @Prop({ default: '' })
+  familyHistoryDiabetes: string;
+
+  @Prop({ default: '' })
+  familyHistoryHeartDisease: string;
+
+  @Prop({ default: '' })
+  familyHistoryHypertension: string;
+
+  @Prop({ default: '' })
+  familyHistoryAllergies: string;
+
+  @Prop({ default: '' })
+  familyHistoryChronicConditions: string;
+
+  @Prop({ unique: true, sparse: true })
+  aadhaar: string;
 }
 
 export const PatientSchema = SchemaFactory.createForClass(Patient);

@@ -9,6 +9,7 @@ import { AdminModule } from './admin/admin.module';
 import { DoctorModule } from './doctor/doctor.module';
 import { PatientModule } from './patient/patient.module';  // 👈 import Patient
 import { HeatmapModule } from './heatmap/heatmap.module';  // 👈 import Patient
+import { VisitModule } from './history/visit.module';
 
 @Module({
   imports: [
@@ -19,7 +20,8 @@ import { HeatmapModule } from './heatmap/heatmap.module';  // 👈 import Patien
     AdminModule,
     DoctorModule,
     PatientModule,
-    HeatmapModule,   // 👈 add here
+    HeatmapModule,
+    VisitModule,   // 👈 add here
   ],
   controllers: [AppController],
   providers: [AppService],

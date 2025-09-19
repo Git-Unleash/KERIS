@@ -5,9 +5,11 @@ import { DoctorController } from './doctor.controller';
 import { DoctorService } from './doctor.service';
 
 @Module({
-  imports: [MongooseModule.forFeature([{ name: Doctor.name, schema: DoctorSchema }])],
+  imports: [
+    MongooseModule.forFeature([{ name: Doctor.name, schema: DoctorSchema }]),
+  ],
   controllers: [DoctorController],
   providers: [DoctorService],
-  exports: [DoctorService],
+  exports: [DoctorService], // so AdminModule can also use DoctorService
 })
 export class DoctorModule {}

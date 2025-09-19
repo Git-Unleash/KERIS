@@ -14,49 +14,61 @@ export class AuthService {
     private jwtService: JwtService,
   ) {}
 
-  // ✅ Generic user validator (works for both Admin and Doctor)
+  // ✅ Generic validator (admin or doctor)
   async validateUser(email: string, password: string): Promise<any> {
-    // 1. Find admin or doctor
     const user =
       (await this.adminModel.findOne({ email })) ||
       (await this.doctorModel.findOne({ email }));
 
-    if (!user) {
-      return null;
-    }
+    if (!user) return null;
 
-    // 2. Check password
+    // 🔑 Check password
     let isMatch = false;
-
-    // If password looks hashed → use bcrypt
     if (user.password && user.password.startsWith('$2')) {
       isMatch = await bcrypt.compare(password, user.password);
     } else {
-      // fallback: compare plain text (for old seeded admins)
-      isMatch = user.password === password;
+      isMatch = user.password === password; // for un-hashed seeded admins
     }
 
-    if (!isMatch) {
-      return null;
-    }
+    if (!isMatch) return null;
 
-    // 3. Return user without password
     const { password: _, ...result } = user.toObject();
     return result;
   }
 
-  // ✅ Login method
+  // ✅ Generate JWT
+  async generateToken(user: any) {
+    const payload = { sub: user._id, email: user.email, role: user.role };
+    return {
+      access_token: this.jwtService.sign(payload),
+    };
+  }
+
+  // ✅ Unified login (admin + doctor)
   async login(email: string, password: string) {
     const user = await this.validateUser(email, password);
     if (!user) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    const payload = { sub: user._id, email: user.email, role: user.role };
+    const token = await this.generateToken(user);
+
+    // 👨‍⚕️ Doctor response with extra fields
+    if (user.role === 'doctor') {
+      return {
+        email: user.email,
+        role: user.role,
+        district: user.district,
+        isProfileCompleted: user.isProfileCompleted,
+        access_token: token.access_token,
+      };
+    }
+
+    // 👨‍💼 Admin response
     return {
       email: user.email,
       role: user.role,
-      access_token: this.jwtService.sign(payload),
+      access_token: token.access_token,
     };
   }
 }

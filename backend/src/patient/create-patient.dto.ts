@@ -6,6 +6,7 @@ import {
   IsNumber 
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import { IsNumberString, Length } from 'class-validator';
 
 export class CreatePatientDto {
   @IsString()
@@ -13,12 +14,12 @@ export class CreatePatientDto {
   fullName: string;
 
   @IsOptional()
-  @Type(() => Number)   // 👈 converts "23" → 23 automatically
+  @Type(() => Number)
   @IsNumber()
   age?: number;
 
   @IsOptional()
-  @Type(() => Date)     // 👈 auto-casts "2002-06-10" → Date
+  @Type(() => Date)
   dob?: Date;
 
   @IsString()
@@ -74,12 +75,55 @@ export class CreatePatientDto {
   emergencyPhone?: string;
 
   @IsOptional()
-  @Type(() => Boolean)   // 👈 converts "true"/"false" strings to boolean
+  @Type(() => Boolean)
   @IsBoolean()
   consent1?: boolean;
 
   @IsOptional()
-  @Type(() => Boolean)   // 👈 same for consent2
+  @Type(() => Boolean)
   @IsBoolean()
   consent2?: boolean;
+
+  // ✅ New required fields
+  @IsString()
+  @IsNotEmpty()
+  occupation: string;
+
+  @IsString()
+  @IsNotEmpty()
+  homeState: string;
+
+  @IsString()
+  @IsNotEmpty()
+  habits: string;   // e.g., Smoking, Alcohol, Both, None
+
+  @IsString()
+  @IsNotEmpty()
+  workEnvironmentType: string; // e.g., Factory, Field, Office
+
+  // ✅ New family history fields (optional)
+  @IsString()
+  @IsOptional()
+  familyHistoryDiabetes?: string;
+
+  @IsString()
+  @IsOptional()
+  familyHistoryHeartDisease?: string;
+
+  @IsString()
+  @IsOptional()
+  familyHistoryHypertension?: string;
+
+  @IsString()
+  @IsOptional()
+  familyHistoryAllergies?: string;
+
+  @IsString()
+  @IsOptional()
+  familyHistoryChronicConditions?: string;
+
+   @IsNumberString()
+  @Length(12, 12, { message: 'Aadhaar number must be exactly 12 digits' })
+  @IsOptional()
+  aadhaar?: string;
 }
