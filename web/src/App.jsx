@@ -13,6 +13,15 @@ import Heatmap from "./pages/doctor/Heatmap";
 import Profile from "./pages/doctor/Profile";
 import UpdateVisitForm from "./pages/doctor/UpdateVisitForm";
 import PatientHistory from "./pages/doctor/viewhistory";
+import AdminLayout from "./components/admin/AdminLayout";
+import AdminHeatmap from "./pages/admin/AdminHeatmap";
+import Camp from "./pages/admin/Camp";
+import DeployCamp from "./pages/admin/DeployCamp";
+import CreateCamp from "./pages/admin/CreateCamp";
+import TaskDetails from "./pages/admin/TaskDetails";
+import AvailableTasks from "./pages/admin/AvailableTask";
+import EnrolledAmbas from "./pages/admin/EnrolledAmbas";
+import Verify from "./pages/admin/Verify";
 
 function App() {
   return (
@@ -68,9 +77,84 @@ function App() {
         
         <Route path="/dev" element={<Developer />} />
         
-        <Route path="/admindash" element={<AdminDashboard />} />
+        
         <Route path="/doctor/update-visit" element={<UpdateVisitForm />} />
         <Route path="/doctor/patient-history" element={<PatientHistory />} />
+
+        <Route path="/dev" element={<Developer />} />
+        <Route
+          path="/admindash"
+          element={
+            <AdminLayout>
+              <AdminDashboard />
+            </AdminLayout>
+          }
+        />
+        <Route
+          path="/admin/heatmap"
+          element={
+            <AdminLayout>
+              <AdminHeatmap />
+            </AdminLayout>
+          }
+        />
+        <Route
+          path="/admin/camps"
+          element={
+            <AdminLayout>
+              <Camp />
+            </AdminLayout>
+          }
+        />
+        <Route
+          path="/admin/deploycamp"
+          element={
+            <AdminLayout>
+              <DeployCamp />
+            </AdminLayout>
+          }
+        />
+        <Route
+          path="/admin/createcamp"
+          element={
+            <AdminLayout>
+              <CreateCamp />
+            </AdminLayout>
+          }
+        />
+        <Route
+          path="/admin/tasks"
+          element={
+            <AdminLayout>
+              <TaskDetails />
+            </AdminLayout>
+          }
+        />
+        <Route
+          path="/admin/tasks/available"
+          element={
+            <AdminLayout>
+              <AvailableTasks />
+            </AdminLayout>
+          }
+        />
+        <Route
+          path="/admin/tasks/ambassadors"
+          element={
+            <AdminLayout>
+              <EnrolledAmbas />
+            </AdminLayout>
+          }
+        />
+        <Route
+          path="/admin/tasks/verification"
+          element={
+            <AdminLayout>
+              <Verify />
+            </AdminLayout>
+          }
+        />
+        {/* Add more admin routes here, all wrapped in <AdminLayout> */}
       </Routes>
     </Router>
   );

@@ -8,6 +8,153 @@ axios.defaults.baseURL = API_BASE_URL;
 
 const bloodGroups = ["All Blood Groups", "A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
 
+// API functions for OTP
+const sendOTPToPatient = (phone) => {
+  return axios.post("/patients/send-otp", { phone }, {
+    headers: { "Content-Type": "application/json" }
+  }).then(r => r.data);
+};
+
+const validateOTP = (phone, otp) => {
+  return axios.post("/patients/verify-otp", { phone, otp }, {
+    headers: { "Content-Type": "application/json" }
+  }).then(r => r.data?.verified === true)
+    .catch(() => false);
+};
+
+// OTP Modal Component
+function OTPModal({ phone, patientName, onClose, onVerified, actionType }) {
+  const [otpValues, setOtpValues] = useState(Array(6).fill(""));
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [otpError, setOtpError] = useState("");
+  const [timeRemaining, setTimeRemaining] = useState(60);
+
+  useEffect(() => {
+    const init = async () => {
+      try {
+        setIsSending(true);
+        await sendOTPToPatient(phone);
+      } catch {
+        setOtpError("Failed to send OTP. Please try again.");
+      } finally {
+        setIsSending(false);
+      }
+    };
+    init();
+    const t = setInterval(() => setTimeRemaining(t => (t > 0 ? t - 1 : 0)), 1000);
+    return () => clearInterval(t);
+  }, [phone]);
+
+  const handleChange = (i, v) => {
+    if (v !== "" && !/^[0-9]$/.test(v)) return;
+    const next = [...otpValues];
+    next[i] = v;
+    setOtpValues(next);
+    if (v && i < 5) document.getElementById(`otp-input-${i + 1}`)?.focus();
+    setOtpError("");
+  };
+
+  const verify = async () => {
+    const otp = otpValues.join("");
+    if (otp.length === 6) {
+      setIsVerifying(true);
+      try {
+        const ok = await validateOTP(phone, otp);
+        ok ? onVerified() : setOtpError("Invalid OTP. Please check and try again.");
+      } catch {
+        setOtpError("OTP verification failed. Please try again.");
+      } finally {
+        setIsVerifying(false);
+      }
+    }
+  };
+
+  const resend = async () => {
+    try {
+      setIsSending(true);
+      setOtpError("");
+      await sendOTPToPatient(phone);
+      setTimeRemaining(60);
+      setOtpValues(Array(6).fill(""));
+      document.getElementById("otp-input-0")?.focus();
+    } catch {
+      setOtpError("Failed to resend OTP. Please try again.");
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  const getActionText = () => {
+    switch(actionType) {
+      case 'viewDetails': return `to view ${patientName}'s detailed information`;
+      case 'viewHistory': return `to view ${patientName}'s medical history`;
+      default: return 'to access patient information';
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+      <div className="bg-white rounded-xl w-[90vw] max-w-[400px] shadow-lg">
+        <div className="bg-[#1E88E5] rounded-t-xl px-6 py-4">
+          <h2 className="text-white text-lg font-semibold">Patient Privacy Verification</h2>
+        </div>
+        <div className="px-6 py-6">
+          <div className="mb-2 text-[#333] font-medium">OTP verification required {getActionText()}</div>
+          <div className="mb-4 text-[#666] text-sm">
+            OTP sent to <span className="font-mono">{phone?.replace(/(\+91)?(\d+)(\d{4})/, "$1****$3")}</span>
+          </div>
+
+          {isSending && (
+            <div className="mb-4 text-[#1E88E5] text-sm flex items-center gap-2">
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-[#1E88E5]"></div>
+              Sending OTP...
+            </div>
+          )}
+
+          <div className="flex gap-2 justify-center mb-2">
+            {otpValues.map((v, idx) => (
+              <input
+                key={idx}
+                id={`otp-input-${idx}`}
+                type="text"
+                inputMode="numeric"
+                maxLength="1"
+                className={`w-10 h-12 text-center text-xl border rounded focus:outline-none ${v ? "border-[#1E88E5]" : "border-[#ccc]"}`}
+                value={v}
+                onChange={(e) => handleChange(idx, e.target.value)}
+                autoFocus={idx === 0}
+                disabled={isVerifying || isSending}
+              />
+            ))}
+          </div>
+          {otpError && <div className="text-[#EF4444] text-sm mb-2">{otpError}</div>}
+          <div className="flex gap-2 mt-4">
+            <button 
+              className="flex-1 bg-[#1E88E5] text-white font-semibold py-2 rounded disabled:opacity-60" 
+              disabled={otpValues.join("").length !== 6 || isVerifying || isSending} 
+              onClick={verify}
+            >
+              {isVerifying ? "Verifying..." : "Verify OTP"}
+            </button>
+            <button 
+              className="flex-1 bg-[#F5F5F5] text-[#1E88E5] font-semibold py-2 rounded border border-[#1E88E5] disabled:opacity-60" 
+              disabled={timeRemaining > 0 || isSending} 
+              onClick={resend}
+            >
+              {isSending ? "Sending..." : "Resend OTP"}
+            </button>
+          </div>
+          <div className="flex justify-between items-center mt-3">
+            <button className="text-[#666] px-3 py-1 rounded hover:bg-[#eee]" onClick={onClose}>Cancel</button>
+            <span className="text-xs text-[#666]">Resend OTP in 0:{timeRemaining.toString().padStart(2, "0")}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function PatientDetails() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -19,6 +166,12 @@ export default function PatientDetails() {
   const [search, setSearch] = useState("");
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [bloodGroup, setBloodGroup] = useState("All Blood Groups");
+
+  // OTP Modal states
+  const [showOtpModal, setShowOtpModal] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null);
+  const [otpPatient, setOtpPatient] = useState(null);
+  const [actionType, setActionType] = useState(null);
 
   // Get language flag helper function
   const getLanguageFlag = (lang) => {
@@ -33,17 +186,15 @@ export default function PatientDetails() {
     const date = new Date(dateString);
     return date.toLocaleDateString("en-GB"); // DD/MM/YYYY format
   };
- const handleViewHistory = (patient) => {
-  navigate('/doctor/patient-history', { state: { patient } });
-};
+
   // Transform backend data to match frontend structure
   const transformPatientData = (backendPatient) => {
     return {
       fullName: backendPatient.fullName,
       age: backendPatient.age,
       gender: backendPatient.gender,
-      id: backendPatient.healthId || backendPatient.id, // Use healthId as display ID or fallback to id
-      _id: backendPatient._id || backendPatient.id, // Keep original _id for API calls
+      id: backendPatient.healthId || backendPatient.id,
+      _id: backendPatient._id || backendPatient.id,
       language: backendPatient.language,
       languageFlag: getLanguageFlag(backendPatient.language),
       bloodGroup: backendPatient.bloodGroup,
@@ -63,7 +214,6 @@ export default function PatientDetails() {
       fileNames: backendPatient.fileUrls?.map(url => url.split('/').pop()) || backendPatient.fileNames || [],
       createdAt: backendPatient.createdAt,
       updatedAt: backendPatient.updatedAt,
-      // Additional fields for ViewDetails page
       homeState: backendPatient.homeState,
       occupation: backendPatient.occupation,
       currentEmployer: backendPatient.currentEmployer,
@@ -76,6 +226,49 @@ export default function PatientDetails() {
       consent1: backendPatient.consent1,
       consent2: backendPatient.consent2,
     };
+  };
+
+  // OTP verification handler
+  const requireOtpVerification = (action, patient, type) => {
+    setOtpPatient(patient);
+    setPendingAction(() => action);
+    setActionType(type);
+    setShowOtpModal(true);
+  };
+
+  const handleOtpVerified = () => {
+    setShowOtpModal(false);
+    if (pendingAction) {
+      pendingAction();
+      setPendingAction(null);
+      setActionType(null);
+      setOtpPatient(null);
+    }
+  };
+
+  const handleCloseOtp = () => {
+    setShowOtpModal(false);
+    setPendingAction(null);
+    setActionType(null);
+    setOtpPatient(null);
+  };
+
+  // Handle View Details with OTP verification
+  const handleViewDetails = (patient) => {
+    const viewDetailsAction = () => {
+      navigate('/doctor/view-details', { state: { patient } });
+    };
+    
+    requireOtpVerification(viewDetailsAction, patient, 'viewDetails');
+  };
+
+  // Handle View History with OTP verification
+  const handleViewHistory = (patient) => {
+    const viewHistoryAction = () => {
+      navigate('/doctor/patient-history', { state: { patient } });
+    };
+    
+    requireOtpVerification(viewHistoryAction, patient, 'viewHistory');
   };
 
   // UPDATED: Load patients from both localStorage and backend
@@ -197,11 +390,6 @@ export default function PatientDetails() {
   // Refresh patients data
   const handleRefresh = () => {
     loadPatients();
-  };
-
-  // Handle View Details navigation
-  const handleViewDetails = (patient) => {
-    navigate('/doctor/view-details', { state: { patient } });
   };
 
   if (loading) {
@@ -458,37 +646,48 @@ export default function PatientDetails() {
                   </div>
                 </div>
 
-                {/* View Details & History Buttons */}
-<div className="flex items-center gap-2 mt-4">
-  <button
-    className="flex-1 bg-gradient-to-r from-[#1E88E5] to-[#1976D2] text-white font-semibold py-2 rounded-lg flex items-center justify-center gap-2 hover:from-[#1976D2] hover:to-[#1E88E5] transition-all duration-300"
-    onClick={e => { 
-      e.stopPropagation(); 
-      handleViewDetails(p);
-    }}
-  >
-    <svg width="18" height="18" fill="none">
-      <path d="M10 4a6 6 0 100 12A6 6 0 0010 4zm0 9a3 3 0 110-6 3 3 0 010 6z" stroke="#fff" strokeWidth="2"/>
-    </svg>
-    View Details
-  </button>
-  
-  <button
-    className="flex-1 bg-gradient-to-r from-[#10B981] to-[#059669] text-white font-semibold py-2 rounded-lg flex items-center justify-center gap-2 hover:from-[#059669] hover:to-[#10B981] transition-all duration-300 shadow-sm hover:shadow-md"
-    onClick={e => { 
-      e.stopPropagation(); 
-      handleViewHistory(p);
-    }}
-  >
-    <svg width="18" height="18" fill="none" viewBox="0 0 24 24">
-      <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-    </svg>
-    View History
-  </button>
-</div>
+                {/* View Details & History Buttons with OTP */}
+                <div className="flex items-center gap-2 mt-4">
+                  <button
+                    className="flex-1 bg-gradient-to-r from-[#1E88E5] to-[#1976D2] text-white font-semibold py-2 rounded-lg flex items-center justify-center gap-2 hover:from-[#1976D2] hover:to-[#1E88E5] transition-all duration-300"
+                    onClick={e => { 
+                      e.stopPropagation(); 
+                      handleViewDetails(p);
+                    }}
+                  >
+                    <svg width="18" height="18" fill="none">
+                      <path d="M10 4a6 6 0 100 12A6 6 0 0010 4zm0 9a3 3 0 110-6 3 3 0 010 6z" stroke="#fff" strokeWidth="2"/>
+                    </svg>
+                    View & Update
+                  </button>
+                  
+                  <button
+                    className="flex-1 bg-gradient-to-r from-[#10B981] to-[#059669] text-white font-semibold py-2 rounded-lg flex items-center justify-center gap-2 hover:from-[#059669] hover:to-[#10B981] transition-all duration-300 shadow-sm hover:shadow-md"
+                    onClick={e => { 
+                      e.stopPropagation(); 
+                      handleViewHistory(p);
+                    }}
+                  >
+                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24">
+                      <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                    View History
+                  </button>
+                </div>
               </div>
             ))}
           </div>
+        )}
+
+        {/* OTP Modal */}
+        {showOtpModal && otpPatient && (
+          <OTPModal
+            phone={otpPatient.phone}
+            patientName={otpPatient.fullName}
+            onClose={handleCloseOtp}
+            onVerified={handleOtpVerified}
+            actionType={actionType}
+          />
         )}
       </div>
     </div>
