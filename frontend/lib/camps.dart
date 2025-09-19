@@ -8,44 +8,50 @@ import 'services/localization_service.dart';
 class CampsPage extends StatefulWidget {
   final String language;
   const CampsPage({super.key, required this.language});
+  
   @override
   State<CampsPage> createState() => _CampsPageState();
 }
 
 class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
-  String selectedSeatsFilter = 'all';
   String selectedDistanceFilter = 'all';
   late AnimationController _animationController;
   
-  // ✅ ADDED: Booking management
+  // ✅ Location tracking variables
+  Position? _userLocation;
+  bool _isLocationLoading = true;
+  String _locationStatus = 'Getting your location...';
+  
+  // ✅ Booking management
   List<Map<String, dynamic>> bookedCamps = [];
+  
+  // ✅ FIXED: Booking dates using simple date format (language-independent)
   Map<String, List<String>> campAvailableDates = {
-    'Bandhu Mobile Clinic': ['September 18, 2025', 'September 19, 2025', 'September 20, 2025', 'September 22, 2025'],
-    'Kerala Community Health Drive': ['September 19, 2025', 'September 20, 2025', 'September 21, 2025', 'September 23, 2025'],
-    'Rural Health & Wellness Camp': ['September 20, 2025', 'September 21, 2025', 'September 22, 2025', 'September 24, 2025'],
-    'Mobile Health Initiative': ['September 21, 2025', 'September 22, 2025', 'September 23, 2025', 'September 25, 2025'],
-    'Digital Health Awareness Camp': ['September 22, 2025', 'September 23, 2025', 'September 24, 2025', 'September 26, 2025'],
+    'camps_bandhuMobileClinic': ['2025-09-18', '2025-09-19', '2025-09-20', '2025-09-22'],
+    'camps_keralaCommunityHealthDrive': ['2025-09-19', '2025-09-20', '2025-09-21', '2025-09-23'],
+    'camps_ruralHealthWellnessCamp': ['2025-09-20', '2025-09-21', '2025-09-22', '2025-09-24'],
+    'camps_mobileHealthInitiative': ['2025-09-21', '2025-09-22', '2025-09-23', '2025-09-25'],
+    'camps_digitalHealthAwarenessCamp': ['2025-09-22', '2025-09-23', '2025-09-24', '2025-09-26'],
   };
 
-  final List<Map<String, dynamic>> camps = [
+  // ✅ UPDATED: Camps with real Kerala coordinates and removed ratings/seats
+  List<Map<String, dynamic>> camps = [
     {
       'nameKey': 'camps_bandhuMobileClinic',
       'locationKey': 'camps_perumbavoorBengaliMarket',
       'addressKey': 'camps_marketRoadPerumbavoor',
-      'timeKey': 'camps_nineAmToThreePm',
-      'dateKey': 'camps_september18',
-      'seats': 34,
-      'distance': 2.5,
-      'rating': 4.8,
+      'time': '09:00 - 15:00', // ✅ Simple time format (no localization keys)
+      'date': '18 Sep 2025',
+      'distance': 0.0, // Will be calculated
+      'latitude': 10.1102,
+      'longitude': 76.4729,
       'benefitKeys': [
         'camps_freeCompleteHealthCheckup',
-        'camps_bloodPressureSugarMonitoring',
+        'camps_bloodPressureSugarMonitoring', 
         'camps_diabetesScreeningConsultation',
         'camps_freeMedicineDistribution',
         'camps_eyeDentalExamination',
-        'camps_bmiWeightAssessment',
       ],
-      'coordinates': '10.1102, 76.4729',
       'organizerKey': 'camps_keralaHealthDepartment',
       'contact': '+91 9876543210',
     },
@@ -53,20 +59,18 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
       'nameKey': 'camps_keralaCommunityHealthDrive',
       'locationKey': 'camps_kochiMedicalCollege',
       'addressKey': 'camps_kalamasseryKochi',
-      'timeKey': 'camps_eightAmToFivePm',
-      'dateKey': 'camps_september19',
-      'seats': 50,
-      'distance': 5.2,
-      'rating': 4.9,
+      'time': '08:00 - 17:00',
+      'date': '19 Sep 2025',
+      'distance': 0.0,
+      'latitude': 9.9312,
+      'longitude': 76.2673,
       'benefitKeys': [
         'camps_comprehensiveHealthScreening',
         'camps_cardiologyConsultation',
         'camps_cancerDetectionScreening',
         'camps_mentalHealthCounseling',
         'camps_childImmunizationProgram',
-        'camps_womenHealthCheckup',
       ],
-      'coordinates': '9.9312, 76.2673',
       'organizerKey': 'camps_kochiMedicalCollegeOrg',
       'contact': '+91 9876543211',
     },
@@ -74,20 +78,18 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
       'nameKey': 'camps_ruralHealthWellnessCamp',
       'locationKey': 'camps_thiruvananthapuramDistrictHospital',
       'addressKey': 'camps_medicalCollegeCampusTvm',
-      'timeKey': 'camps_tenAmToFourPm',
-      'dateKey': 'camps_september20',
-      'seats': 25,
-      'distance': 12.8,
-      'rating': 4.7,
+      'time': '10:00 - 16:00',
+      'date': '20 Sep 2025',
+      'distance': 0.0,
+      'latitude': 8.5241,
+      'longitude': 76.9366,
       'benefitKeys': [
         'camps_heartLungScreening',
         'camps_orthopaedicConsultation',
         'camps_nutritionDietGuidance',
         'camps_physiotherapySession',
         'camps_seniorCitizenSpecialCare',
-        'camps_healthEducationWorkshop',
       ],
-      'coordinates': '8.5241, 76.9366',
       'organizerKey': 'camps_districtHealthAuthority',
       'contact': '+91 9876543212',
     },
@@ -95,20 +97,18 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
       'nameKey': 'camps_mobileHealthInitiative',
       'locationKey': 'camps_palakkadCommunityCenter',
       'addressKey': 'camps_townHallRoadPalakkad',
-      'timeKey': 'camps_sevenAmToTwoPm',
-      'dateKey': 'camps_september21',
-      'seats': 40,
-      'distance': 8.3,
-      'rating': 4.6,
+      'time': '07:00 - 14:00',
+      'date': '21 Sep 2025',
+      'distance': 0.0,
+      'latitude': 10.7867,
+      'longitude': 76.6548,
       'benefitKeys': [
         'camps_prenatalCareCounseling',
         'camps_childDevelopmentAssessment',
         'camps_vaccinationImmunization',
         'camps_elderCareServices',
         'camps_healthInsuranceEnrollment',
-        'camps_telemedicineConsultation',
       ],
-      'coordinates': '10.7867, 76.6548',
       'organizerKey': 'camps_palakkadHealthSociety',
       'contact': '+91 9876543213',
     },
@@ -116,20 +116,18 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
       'nameKey': 'camps_digitalHealthAwarenessCamp',
       'locationKey': 'camps_kozhikodeMedicalHub',
       'addressKey': 'camps_beachRoadKozhikode',
-      'timeKey': 'camps_nineAmToSixPm',
-      'dateKey': 'camps_september22',
-      'seats': 60,
-      'distance': 15.7,
-      'rating': 4.9,
+      'time': '09:00 - 18:00',
+      'date': '22 Sep 2025',
+      'distance': 0.0,
+      'latitude': 11.2588,
+      'longitude': 75.7804,
       'benefitKeys': [
         'camps_digitalHealthRecordSetup',
         'camps_telemedicineTraining',
         'camps_healthAppDemonstration',
         'camps_onlineDoctorConsultation',
         'camps_healthMonitoringDevices',
-        'camps_aiPoweredHealthAssessment',
       ],
-      'coordinates': '11.2588, 75.7804',
       'organizerKey': 'camps_kozhikodeTechHealth',
       'contact': '+91 9876543214',
     },
@@ -143,6 +141,9 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
       vsync: this,
     );
     _animationController.forward();
+    
+    // ✅ Request location permission immediately when page loads
+    _requestLocationAndCalculateDistances();
   }
 
   @override
@@ -151,45 +152,172 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
     super.dispose();
   }
 
+  // ✅ Request location permission and calculate distances
+  Future<void> _requestLocationAndCalculateDistances() async {
+    try {
+      setState(() {
+        _locationStatus = 'Requesting location permission...';
+        _isLocationLoading = true;
+      });
+
+      // Check if location services are enabled
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        setState(() {
+          _locationStatus = 'Location services disabled';
+          _isLocationLoading = false;
+        });
+        _showLocationDialog('Location Services Disabled', 
+          'Please enable location services to see accurate distances to camps.');
+        return;
+      }
+
+      // Check permissions
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        setState(() {
+          _locationStatus = 'Requesting permission...';
+        });
+        
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          setState(() {
+            _locationStatus = 'Location permission denied';
+            _isLocationLoading = false;
+          });
+          _showLocationDialog('Permission Denied', 
+            'Location permission is required to calculate distances to camps.');
+          return;
+        }
+      }
+      
+      if (permission == LocationPermission.deniedForever) {
+        setState(() {
+          _locationStatus = 'Location permission permanently denied';
+          _isLocationLoading = false;
+        });
+        _showLocationDialog('Permission Permanently Denied', 
+          'Please enable location permission in device settings to see accurate distances.');
+        return;
+      }
+
+      // Get current position
+      setState(() {
+        _locationStatus = 'Getting your location...';
+      });
+
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+        timeLimit: const Duration(seconds: 15),
+      );
+
+      setState(() {
+        _userLocation = position;
+        _locationStatus = 'Location found • Calculating distances';
+        _isLocationLoading = false;
+      });
+
+      // Calculate distances for all camps
+      _calculateDistances();
+
+    } catch (e) {
+      setState(() {
+        _locationStatus = 'Error getting location: $e';
+        _isLocationLoading = false;
+      });
+      
+      _showLocationDialog('Location Error', 
+        'Could not get your location: $e\nDistances will be shown as approximate.');
+    }
+  }
+
+  // ✅ Calculate distances from user location to all camps
+  void _calculateDistances() {
+    if (_userLocation == null) return;
+
+    setState(() {
+      for (int i = 0; i < camps.length; i++) {
+        double distance = Geolocator.distanceBetween(
+          _userLocation!.latitude,
+          _userLocation!.longitude,
+          camps[i]['latitude'],
+          camps[i]['longitude'],
+        );
+        
+        // Convert meters to kilometers and round to 1 decimal place
+        camps[i]['distance'] = double.parse((distance / 1000).toStringAsFixed(1));
+      }
+      
+      // Sort camps by distance (nearest first)
+      camps.sort((a, b) => a['distance'].compareTo(b['distance']));
+      
+      _locationStatus = 'Distances calculated • Sorted by nearest';
+    });
+  }
+
+  // ✅ Show location dialog
+  void _showLocationDialog(String title, String message) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Row(
+            children: [
+              const Icon(Icons.location_off, color: Color(0xFF6B73FF)),
+              const SizedBox(width: 8),
+              Expanded(child: Text(title, style: const TextStyle(fontSize: 16))),
+            ],
+          ),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('OK', style: TextStyle(color: Color(0xFF6B73FF))),
+            ),
+            if (title.contains('Permission'))
+              TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  Geolocator.openAppSettings();
+                },
+                child: const Text('Settings', style: TextStyle(color: Color(0xFF6B73FF))),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
   List<Map<String, dynamic>> get filteredCamps {
     List<Map<String, dynamic>> filtered = camps;
     
-    // Filter by seats
-    if (selectedSeatsFilter == '20+') {
-      filtered = filtered.where((camp) => camp['seats'] >= 20).toList();
-    } else if (selectedSeatsFilter == '30+') {
-      filtered = filtered.where((camp) => camp['seats'] >= 30).toList();
-    } else if (selectedSeatsFilter == '40+') {
-      filtered = filtered.where((camp) => camp['seats'] >= 40).toList();
-    } else if (selectedSeatsFilter == '50+') {
-      filtered = filtered.where((camp) => camp['seats'] >= 50).toList();
-    }
-    
-    // Filter by distance
-    if (selectedDistanceFilter == 'nearby') {
-      filtered = filtered.where((camp) => camp['distance'] <= 5).toList();
-    } else if (selectedDistanceFilter == 'moderate') {
-      filtered = filtered.where((camp) => camp['distance'] > 5 && camp['distance'] <= 15).toList();
-    } else if (selectedDistanceFilter == 'far') {
-      filtered = filtered.where((camp) => camp['distance'] > 15).toList();
+    // Filter by distance (only if location is available)
+    if (_userLocation != null) {
+      if (selectedDistanceFilter == 'nearby') {
+        filtered = filtered.where((camp) => camp['distance'] <= 5).toList();
+      } else if (selectedDistanceFilter == 'moderate') {
+        filtered = filtered.where((camp) => camp['distance'] > 5 && camp['distance'] <= 15).toList();
+      } else if (selectedDistanceFilter == 'far') {
+        filtered = filtered.where((camp) => camp['distance'] > 15).toList();
+      }
     }
     
     return filtered;
   }
 
-  // ✅ ADDED: Check if camp is already booked for a specific date
+  // ✅ Check if camp is already booked for a specific date
   bool isCampBookedForDate(String campName, String date) {
     return bookedCamps.any((booking) => 
       booking['camp']['nameKey'] == campName && booking['selectedDate'] == date
     );
   }
 
-  // ✅ ADDED: Check if any camp is booked for a specific date
+  // ✅ Check if any camp is booked for a specific date
   bool isDateBlocked(String date) {
     return bookedCamps.any((booking) => booking['selectedDate'] == date);
   }
 
-  // ✅ Show language selector - FIXED to use only your 5 languages
+  // ✅ Show language selector
   void _showLanguageSelector(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -212,11 +340,11 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(16),
+            const Padding(
+              padding: EdgeInsets.all(16),
               child: Text(
                 'Choose Language',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFF2D3748)),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFF2D3748)),
               ),
             ),
             Expanded(
@@ -229,7 +357,6 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
                       final lang = localization.supportedLanguages[index];
                       final isSelected = localization.currentLanguage.code == lang.code;
                       
-                      // Flag mapping for your 5 languages only
                       final flags = {
                         'en': '🇺🇸',
                         'ml': '🇮🇳',
@@ -303,11 +430,9 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
     );
   }
 
-  // ✅ ADDED: Show date selection dialog
+  // ✅ FIXED: Show date selection dialog (works in all languages)
   void _showDateSelection(BuildContext context, Map<String, dynamic> camp, LocalizationService localization) {
-    // Get camp name using localization
-    String campName = localization.translate(camp['nameKey']);
-    List<String> availableDates = campAvailableDates[campName] ?? [];
+    List<String> availableDates = campAvailableDates[camp['nameKey']] ?? [];
     
     showDialog(
       context: context,
@@ -327,6 +452,9 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
                 bool isBlocked = isDateBlocked(date);
                 bool isAlreadyBooked = isCampBookedForDate(camp['nameKey'], date);
                 
+                // ✅ FIXED: Format date display for all languages
+                String displayDate = _formatDateForDisplay(date);
+                
                 return Container(
                   margin: const EdgeInsets.only(bottom: 8),
                   child: ListTile(
@@ -335,7 +463,7 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
                       color: isBlocked || isAlreadyBooked ? const Color(0xFF8B93A6) : const Color(0xFF6B73FF),
                     ),
                     title: Text(
-                      date,
+                      displayDate,
                       style: TextStyle(
                         color: isBlocked || isAlreadyBooked ? const Color(0xFF8B93A6) : const Color(0xFF2D3748),
                         fontWeight: FontWeight.w500,
@@ -371,7 +499,30 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
     );
   }
 
-  // ✅ ADDED: Show booking confirmation dialog
+  // ✅ Format date for display (language-independent)
+  String _formatDateForDisplay(String dateString) {
+    try {
+      // Convert from 'YYYY-MM-DD' to readable format
+      List<String> parts = dateString.split('-');
+      if (parts.length == 3) {
+        int year = int.parse(parts[0]);
+        int month = int.parse(parts[1]);
+        int day = int.parse(parts[2]);
+        
+        List<String> monthNames = [
+          'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+        ];
+        
+        return '$day ${monthNames[month - 1]} $year';
+      }
+    } catch (e) {
+      print('Error formatting date: $e');
+    }
+    return dateString; // Fallback
+  }
+
+  // ✅ Show booking confirmation dialog
   void _showBookingConfirmation(BuildContext context, Map<String, dynamic> camp, String selectedDate, LocalizationService localization) {
     showDialog(
       context: context,
@@ -392,8 +543,8 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
               const SizedBox(height: 12),
               _buildConfirmationDetail(localization.translate('camps_campName'), localization.translate(camp['nameKey']), localization),
               _buildConfirmationDetail(localization.translate('camps_location'), localization.translate(camp['locationKey']), localization),
-              _buildConfirmationDetail(localization.translate('camps_date'), selectedDate, localization),
-              _buildConfirmationDetail(localization.translate('camps_time'), localization.translate(camp['timeKey']), localization),
+              _buildConfirmationDetail(localization.translate('camps_date'), _formatDateForDisplay(selectedDate), localization),
+              _buildConfirmationDetail(localization.translate('camps_time'), camp['time'], localization), // ✅ Direct time display
               _buildConfirmationDetail(localization.translate('camps_organizer'), localization.translate(camp['organizerKey']), localization),
               const SizedBox(height: 16),
               Container(
@@ -477,7 +628,7 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
     );
   }
 
-  // ✅ ADDED: Confirm booking and add to booked camps
+  // ✅ Confirm booking and add to booked camps
   void _confirmBooking(BuildContext context, Map<String, dynamic> camp, String selectedDate, LocalizationService localization) {
     setState(() {
       bookedCamps.add({
@@ -490,7 +641,7 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          "${localization.translate('camps_bookingSuccessful')}!\n${localization.translate(camp['nameKey'])} - $selectedDate",
+          "${localization.translate('camps_bookingSuccessful')}!\n${localization.translate(camp['nameKey'])} - ${_formatDateForDisplay(selectedDate)}",
           style: const TextStyle(color: Colors.white),
         ),
         backgroundColor: const Color(0xFF6B73FF),
@@ -500,10 +651,10 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
     );
   }
 
-  Future<void> _openGoogleMaps(BuildContext context, String destinationKey, String coordinates, LocalizationService localization) async {
+  Future<void> _openGoogleMaps(BuildContext context, String destinationKey, Map<String, dynamic> camp, LocalizationService localization) async {
     try {
       Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
-      final url = "https://www.google.com/maps/dir/?api=1&origin=${position.latitude},${position.longitude}&destination=$coordinates&travelmode=driving";
+      final url = "https://www.google.com/maps/dir/?api=1&origin=${position.latitude},${position.longitude}&destination=${camp['latitude']},${camp['longitude']}&travelmode=driving";
       if (await canLaunchUrl(Uri.parse(url))) {
         await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
       } else {
@@ -525,7 +676,7 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
     return Consumer<LocalizationService>(
       builder: (context, localization, child) {
         return Scaffold(
-          backgroundColor: const Color(0xFFF8F9FA), // ✅ Healthcare background
+          backgroundColor: const Color(0xFFF8F9FA),
           body: Container(
             decoration: const BoxDecoration(
               image: DecorationImage(
@@ -567,7 +718,7 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
                             child: Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFBBF0F8), // ✅ Light Blue
+                                color: const Color(0xFFBBF0F8),
                                 borderRadius: BorderRadius.circular(8),
                                 boxShadow: [
                                   BoxShadow(
@@ -579,7 +730,7 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
                               ),
                               child: const Icon(
                                 Icons.arrow_back_ios_rounded,
-                                color: Color(0xFF6B73FF), // ✅ Primary Blue
+                                color: Color(0xFF6B73FF),
                                 size: 20,
                               ),
                             ),
@@ -587,24 +738,37 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
                           
                           Expanded(
                             child: Center(
-                              child: Text(
-                                localization.translate('camps_nearbyCamps'),
-                                style: const TextStyle(
-                                  color: Color(0xFF2D3748), // ✅ Dark text
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                              child: Column(
+                                children: [
+                                  Text(
+                                    localization.translate('camps_nearbyCamps'),
+                                    style: const TextStyle(
+                                      color: Color(0xFF2D3748),
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    _isLocationLoading ? _locationStatus : 'Health Camps Near You',
+                                    style: TextStyle(
+                                      color: _isLocationLoading ? const Color(0xFF6B73FF) : const Color(0xFF8B93A6),
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
                           
-                          // ✅ Language selector button
+                          // Language selector button
                           GestureDetector(
                             onTap: () => _showLanguageSelector(context),
                             child: Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFBBF0F8), // ✅ Light Blue
+                                color: const Color(0xFFBBF0F8),
                                 borderRadius: BorderRadius.circular(8),
                                 boxShadow: [
                                   BoxShadow(
@@ -616,7 +780,7 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
                               ),
                               child: const Icon(
                                 Icons.language,
-                                color: Color(0xFF6B73FF), // ✅ Primary Blue
+                                color: Color(0xFF6B73FF),
                                 size: 20,
                               ),
                             ),
@@ -624,13 +788,12 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
                           
                           const SizedBox(width: 8),
                           
-                          // ✅ ADDED: Profile Icon
                           GestureDetector(
                             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => HealthDetailsPage(language: widget.language))),
                             child: Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFBBF0F8), // ✅ Light Blue
+                                color: const Color(0xFFBBF0F8),
                                 borderRadius: BorderRadius.circular(8),
                                 boxShadow: [
                                   BoxShadow(
@@ -642,7 +805,7 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
                               ),
                               child: const Icon(
                                 Icons.account_circle_outlined,
-                                color: Color(0xFF6B73FF), // ✅ Primary Blue
+                                color: Color(0xFF6B73FF),
                                 size: 20,
                               ),
                             ),
@@ -650,6 +813,61 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
                         ],
                       ),
                     ),
+
+                    // ✅ Location Status Banner
+                    if (_isLocationLoading)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        color: const Color(0xFFBBF0F8),
+                        child: Row(
+                          children: [
+                            const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF6B73FF)),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                _locationStatus,
+                                style: const TextStyle(
+                                  color: Color(0xFF6B73FF),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                    // ✅ User location info
+                    if (_userLocation != null && !_isLocationLoading)
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
+                        color: const Color(0xFFA7F3D0),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.location_on, color: Color(0xFF059669), size: 16),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                '📍 Location found • Showing accurate distances • ${camps.length} camps nearby',
+                                style: const TextStyle(
+                                  color: Color(0xFF059669),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     
                     // Filter Section
                     Container(
@@ -660,7 +878,7 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFBBF0F8).withOpacity(0.3), // ✅ Light Blue shadow
+                            color: const Color(0xFFBBF0F8).withOpacity(0.3),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -670,34 +888,14 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
                         children: [
                           Expanded(
                             child: _buildFilterDropdown(
-                              title: localization.translate('camps_filterSeats'),
-                              currentValue: selectedSeatsFilter,
-                              items: ['all', '20+', '30+', '40+', '50+'],
-                              itemLabels: [
-                                localization.translate('camps_all'),
-                                localization.translate('camps_twentyPlus'),
-                                localization.translate('camps_thirtyPlus'),
-                                localization.translate('camps_fortyPlus'),
-                                localization.translate('camps_fiftyPlus'),
-                              ],
-                              onChanged: (String? newValue) {
-                                setState(() {
-                                  selectedSeatsFilter = newValue!;
-                                });
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: _buildFilterDropdown(
                               title: localization.translate('camps_filterDistance'),
                               currentValue: selectedDistanceFilter,
                               items: ['all', 'nearby', 'moderate', 'far'],
                               itemLabels: [
                                 localization.translate('camps_all'),
-                                localization.translate('camps_nearby'),
-                                localization.translate('camps_moderate'),
-                                localization.translate('camps_far'),
+                                '< 5km',
+                                '5-15km',
+                                '> 15km',
                               ],
                               onChanged: (String? newValue) {
                                 setState(() {
@@ -765,7 +963,7 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
         Text(
           title,
           style: const TextStyle(
-            color: Color(0xFF4A5568), // ✅ Light text
+            color: Color(0xFF4A5568),
             fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
@@ -775,13 +973,13 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
           value: currentValue,
           decoration: InputDecoration(
             border: OutlineInputBorder(
-              borderSide: BorderSide(color: const Color(0xFFBBF0F8)), // ✅ Light Blue border
+              borderSide: BorderSide(color: const Color(0xFFBBF0F8)),
             ),
             enabledBorder: OutlineInputBorder(
               borderSide: BorderSide(color: const Color(0xFFBBF0F8)),
             ),
             focusedBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: const Color(0xFF6B73FF)), // ✅ Primary Blue border
+              borderSide: BorderSide(color: const Color(0xFF6B73FF)),
             ),
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             isDense: true,
@@ -795,7 +993,7 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
                 itemLabels[index].toUpperCase(),
                 style: const TextStyle(
                   fontSize: 12,
-                  color: Color(0xFF2D3748), // ✅ Dark text
+                  color: Color(0xFF2D3748),
                 ),
               ),
             );
@@ -815,7 +1013,7 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFFBBF0F8).withOpacity(0.2), // ✅ Light Blue shadow
+            color: const Color(0xFFBBF0F8).withOpacity(0.2),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -836,7 +1034,7 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF2D3748), // ✅ Dark text
+                        color: Color(0xFF2D3748),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -844,7 +1042,7 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
                       localization.translate(camp['locationKey']),
                       style: const TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF8B93A6), // ✅ Medium text
+                        color: Color(0xFF8B93A6),
                       ),
                     ),
                   ],
@@ -853,16 +1051,29 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFBBF0F8), // ✅ Light Blue
+                  color: _userLocation != null ? const Color(0xFFA7F3D0) : const Color(0xFFBBF0F8),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(
-                  "${camp['distance']}${localization.translate('camps_kmAway')}",
-                  style: const TextStyle(
-                    fontSize: 10,
-                    color: Color(0xFF6B73FF), // ✅ Primary Blue
-                    fontWeight: FontWeight.w600,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      _userLocation != null ? Icons.near_me : Icons.location_off,
+                      size: 12,
+                      color: _userLocation != null ? const Color(0xFF059669) : const Color(0xFF6B73FF),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      _userLocation != null 
+                        ? "${camp['distance']}km away"
+                        : "Location needed",
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: _userLocation != null ? const Color(0xFF059669) : const Color(0xFF6B73FF),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -870,40 +1081,20 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
           
           const SizedBox(height: 12),
           
-          // Camp Info
+          // ✅ FIXED: Simple Camp Info (removed ratings and seats)
           Row(
             children: [
-              Icon(Icons.calendar_today, color: const Color(0xFF6B73FF), size: 14), // ✅ Primary Blue
+              Icon(Icons.calendar_today, color: const Color(0xFF6B73FF), size: 14),
               const SizedBox(width: 4),
               Text(
-                localization.translate(camp['dateKey']),
-                style: const TextStyle(fontSize: 11, color: Color(0xFF4A5568)), // ✅ Light text
+                camp['date'], // ✅ Simple date display
+                style: const TextStyle(fontSize: 11, color: Color(0xFF4A5568)),
               ),
               const SizedBox(width: 16),
               Icon(Icons.access_time, color: const Color(0xFF6B73FF), size: 14),
               const SizedBox(width: 4),
               Text(
-                localization.translate(camp['timeKey']),
-                style: const TextStyle(fontSize: 11, color: Color(0xFF4A5568)),
-              ),
-            ],
-          ),
-          
-          const SizedBox(height: 8),
-          
-          Row(
-            children: [
-              Icon(Icons.people, color: const Color(0xFF6B73FF), size: 14),
-              const SizedBox(width: 4),
-              Text(
-                "${camp['seats']} ${localization.translate('camps_seatsAvailable')}",
-                style: const TextStyle(fontSize: 11, color: Color(0xFF4A5568)),
-              ),
-              const SizedBox(width: 16),
-              Icon(Icons.star, color: const Color(0xFF6B73FF), size: 14),
-              const SizedBox(width: 4),
-              Text(
-                "${camp['rating']}",
+                camp['time'], // ✅ Simple time display (works in all languages)
                 style: const TextStyle(fontSize: 11, color: Color(0xFF4A5568)),
               ),
             ],
@@ -913,7 +1104,7 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
           
           Text(
             "📍 ${localization.translate(camp['addressKey'])}",
-            style: const TextStyle(fontSize: 10, color: Color(0xFF8B93A6)), // ✅ Medium text
+            style: const TextStyle(fontSize: 10, color: Color(0xFF8B93A6)),
           ),
           
           const SizedBox(height: 12),
@@ -921,14 +1112,13 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
           // Action Buttons
           Row(
             children: [
-              // ✅ UPDATED: Book Now Button (was Register Now)
               Expanded(
                 child: ElevatedButton.icon(
                   onPressed: () => _showDateSelection(context, camp, localization),
                   icon: const Icon(Icons.book_online, size: 14),
                   label: Text(localization.translate('camps_bookNow'), style: const TextStyle(fontSize: 11)),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6B73FF), // ✅ Primary Blue
+                    backgroundColor: const Color(0xFF6B73FF),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     shape: RoundedRectangleBorder(
@@ -942,11 +1132,11 @@ class _CampsPageState extends State<CampsPage> with TickerProviderStateMixin {
               
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => _openGoogleMaps(context, camp['locationKey'], camp['coordinates'], localization),
+                  onPressed: () => _openGoogleMaps(context, camp['locationKey'], camp, localization),
                   icon: const Icon(Icons.directions, size: 14),
                   label: Text(localization.translate('camps_getDirections'), style: const TextStyle(fontSize: 11)),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF6B73FF), // ✅ Primary Blue
+                    foregroundColor: const Color(0xFF6B73FF),
                     side: const BorderSide(color: Color(0xFF6B73FF)),
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     shape: RoundedRectangleBorder(

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+// ignore: unnecessary_import
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
@@ -26,11 +28,6 @@ class LocalizationService extends ChangeNotifier {
     final languageCode = prefs.getString('language_code') ?? 'en';
     
     // Find the language or default to English
-    final language = _supportedLanguages.firstWhere(
-      (lang) => lang.code == languageCode,
-      orElse: () => _supportedLanguages.first,
-    );
-    
     await changeLanguage(languageCode);
   }
 
@@ -54,7 +51,9 @@ class LocalizationService extends ChangeNotifier {
       
       notifyListeners();
     } catch (e) {
-      print('Error loading language file: $e');
+      if (kDebugMode) {
+        print('Error loading language file: $e');
+      }
       // Fallback to English if there's an error
       await _loadFallback();
     }
@@ -68,7 +67,9 @@ class LocalizationService extends ChangeNotifier {
       _currentLanguage = _supportedLanguages.first;
       notifyListeners();
     } catch (e) {
-      print('Error loading fallback language: $e');
+      if (kDebugMode) {
+        print('Error loading fallback language: $e');
+      }
       _localizedStrings = {};
     }
   }
