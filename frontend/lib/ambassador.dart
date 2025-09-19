@@ -102,7 +102,7 @@ class _AmbassadorPageState extends State<AmbassadorPage> with TickerProviderStat
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
-          builder: (context) => MyApp(localizationService: null,),
+          builder: (context) => MyApp(localizationService: Provider.of<LocalizationService>(context),),
         ),
         (route) => false, // Remove all previous routes
       );
