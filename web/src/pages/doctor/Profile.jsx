@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
 export default function Profile() {
@@ -8,8 +8,26 @@ export default function Profile() {
     licenseNumber: "",
     specialization: "",
     hospital: ""
-    
   });
+
+  // Check if user is doctor and if profile already exists
+  useEffect(() => {
+    // You can set userType in localStorage/sessionStorage at login
+    const userType = localStorage.getItem("userType");
+    const doctorProfile = localStorage.getItem("doctorProfile");
+
+    // Only allow doctors to access this page
+    if (userType !== "doctor") {
+      // Redirect admins or others to their dashboard
+      navigate("/admindash", { replace: true });
+      return;
+    }
+
+    // If doctor profile already exists, redirect to doctor dashboard
+    if (doctorProfile) {
+      navigate("/doctor/dashboard", { replace: true });
+    }
+  }, [navigate]);
 
   const handleChange = e => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -17,7 +35,6 @@ export default function Profile() {
 
   const handleSubmit = e => {
     e.preventDefault();
-    // You can add validation and API call here
     localStorage.setItem("doctorProfile", JSON.stringify(form));
     navigate("/doctor/dashboard");
   };
@@ -69,7 +86,6 @@ export default function Profile() {
             required
           />
         </div>
-        
         <button
           type="submit"
           className="w-full bg-[#1E88E5] text-white font-semibold py-2 rounded hover:bg-[#1565C0] transition"

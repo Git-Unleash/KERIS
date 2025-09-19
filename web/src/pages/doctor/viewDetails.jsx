@@ -940,7 +940,7 @@ function DoctorUpdateForm({ patient, onClose }) {
   );
 }
 
-// Main ViewDetails Component
+// Main ViewDetails Component with localStorage integration
 export default function ViewDetails() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -953,8 +953,21 @@ export default function ViewDetails() {
   const [showReportList, setShowReportList] = useState(false);
   const [currentPatientReports, setCurrentPatientReports] = useState([]);
 
+  // UPDATED: Get doctor profile from localStorage
+  const doctorProfile = JSON.parse(localStorage.getItem("doctorProfile")) || {};
+  const doctorName = doctorProfile.fullName ? `Dr. ${doctorProfile.fullName}` : "Doctor";
+
+  // UPDATED: Handle both localStorage and state-passed patients
   useEffect(() => {
-    if (!patient) navigate('/doctor/patient-details');
+    if (!patient) {
+      // Try to get from localStorage if not passed via state
+      const storedPatients = JSON.parse(localStorage.getItem("keris_patients") || "[]");
+      if (storedPatients.length > 0) {
+        // Could redirect to patient list or handle differently
+        console.log("No patient in state, but found stored patients:", storedPatients.length);
+      }
+      navigate('/doctor/patient-details');
+    }
   }, [patient, navigate]);
 
   if (!patient) return <div>Loading...</div>;
@@ -1009,7 +1022,7 @@ export default function ViewDetails() {
       fields: [
         ["Blood Group", patient.bloodGroup || "Not specified"], ["Known Allergies", patient.allergies || "None reported"],
         ["Daily Medications", patient.medications || "None currently"], ["Smoking/Alcohol Habits", patient.smokingHabits || "Not specified"],
-        ["Work Environment Type", patient.workEnvironment || "Not specified"], ["Last Visit Date", patient.lastVisit]
+        ["Work Environment Type", patient.workEnvironment || "Not specified"], ["Last Visit Date", patient.lastVisit || new Date().toLocaleDateString()]
       ]
     }
   ];
@@ -1075,10 +1088,24 @@ export default function ViewDetails() {
                     </div>
                     <div className="px-4 py-3 border-b grid grid-cols-5 gap-4 items-center">
                       <div className="text-sm">{patient.lastVisit}</div>
-                      <div className="text-sm">Dr. Priya Nair</div>
+                      <div className="text-sm">{doctorName}</div>
                       <div className="text-sm">{patient.complaint}</div>
-                      <div><span className={`px-2 py-1 rounded-full text-xs font-semibold ${patient.status === "Critical" ? "bg-red-100 text-red-700" : patient.status === "Needs Attention" ? "bg-yellow-100 text-yellow-700" : "bg-green-100 text-green-700"}`}>{patient.status}</span></div>
-                      <div><button onClick={() => viewPatientReports(patient.id)} className="text-[#1E88E5] text-xs font-semibold hover:underline">View Reports</button></div>
+                      <div>
+                        <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                          patient.status === "Critical"
+                            ? "bg-red-100 text-red-700"
+                            : patient.status === "Needs Attention"
+                            ? "bg-yellow-100 text-yellow-700"
+                            : "bg-green-100 text-green-700"
+                        }`}>
+                          {patient.status || "Stable"}
+                        </span>
+                      </div>
+                      <div>
+                        <button onClick={() => viewPatientReports(patient.id)} className="text-[#1E88E5] text-xs font-semibold hover:underline">
+                          View Reports
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
