@@ -115,79 +115,105 @@ export default function Login() {
   const togglePasswordVisibility = () => setShowPassword((v) => !v);
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setTouched({ email: true, password: true });
-    navigate("/doctor/profile");
-    if (Object.keys(errors).length > 0) {
-      alert('Please fix the form errors before submitting');
+  e.preventDefault();
+  setTouched({ email: true, password: true });
+  
+  if (Object.keys(errors).length > 0) {
+    alert('Please fix the form errors before submitting');
+    return;
+  }
+
+  setLoading(true);
+  
+  try {
+    // Direct login attempt - let backend validate everything
+    const response = await fetch("http://localhost:3000/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email,
+        password
+      }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      
+      // Provide specific error messages based on response
+      if (response.status === 401) {
+        throw new Error('Invalid email or password. Please check your credentials.');
+      } else if (response.status === 404) {
+        throw new Error(`Email ${email} is not registered as a ${selectedRole}.`);
+      } else {
+        throw new Error(errorData.message || 'Login failed. Please try again.');
+      }
+    }
+
+    const data = await response.json();
+    
+    // Verify the returned role matches selected role
+    if (data.role !== selectedRole) {
+      alert(`Login failed: Your account is registered as ${data.role}, but you selected ${selectedRole}. Please select the correct role.`);
+      setLoading(false);
       return;
     }
 
-    setLoading(true);
+    // Store tokens and user data in sessionStorage
+    sessionStorage.setItem("access_token", data.access_token);
+    sessionStorage.setItem("user_email", data.email);
+    sessionStorage.setItem("user_role", data.role);
     
-    try {
-      // Direct login attempt - let backend validate everything
-      const response = await fetch("http://localhost:3000/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email,
-          password
-        }),
-      });
+    // Store additional user info if available
+    if (data.district) {
+      sessionStorage.setItem("user_district", data.district);
+    }
+    
+    // Store profile completion status
+    if (data.hasOwnProperty('isProfileCompleted')) {
+      sessionStorage.setItem("isProfileCompleted", data.isProfileCompleted.toString());
+    }
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        
-        // Provide specific error messages based on response
-        if (response.status === 401) {
-          throw new Error('Invalid email or password. Please check your credentials.');
-        } else if (response.status === 404) {
-          throw new Error(`Email ${email} is not registered as a ${selectedRole}.`);
-        } else {
-          throw new Error(errorData.message || 'Login failed. Please try again.');
-        }
-      }
+    console.log('Login successful:', {
+      email: data.email,
+      role: data.role,
+      isProfileCompleted: data.isProfileCompleted,
+      tokenLength: data.access_token.length
+    });
 
-      const data = await response.json();
-      
-      // Verify the returned role matches selected role
-      if (data.role !== selectedRole) {
-        alert(`Login failed: Your account is registered as ${data.role}, but you selected ${selectedRole}. Please select the correct role.`);
-        setLoading(false);
-        return;
-      }
-
-      // Store tokens and user data in sessionStorage
-      sessionStorage.setItem("access_token", data.access_token);
-      sessionStorage.setItem("user_email", data.email);
-      sessionStorage.setItem("user_role", data.role);
-      
-      // Store additional user info if available
-      if (data.district) {
-        sessionStorage.setItem("user_district", data.district);
-      }
-
-      console.log('Login successful:', {
-        email: data.email,
-        role: data.role,
-        tokenLength: data.access_token.length
-      });
-
-      // Navigate based on role
-      if (selectedRole === "doctor") {
+    // UPDATED NAVIGATION LOGIC
+    // If user is doctor AND profile is not completed -> redirect to profile page
+    if (data.role === "doctor" && data.isProfileCompleted === false) {
+      console.log('Redirecting doctor to complete profile');
+      navigate("/doctor/profile");
+    } 
+    // If user is doctor AND profile is completed -> redirect to dashboard
+    else if (data.role === "doctor" && data.isProfileCompleted === true) {
+      console.log('Redirecting doctor to dashboard');
+      navigate("/doctor/dashboard");
+    }
+    // If user is admin -> redirect to admin dashboard
+    else if (data.role === "admin") {
+      console.log('Redirecting admin to dashboard');
+      navigate("/admindash");
+    }
+    // Fallback navigation (shouldn't reach here with proper backend validation)
+    else {
+      console.warn('Unexpected role or profile status, using fallback navigation');
+      if (data.role === "doctor") {
         navigate("/doctor/dashboard");
       } else {
         navigate("/admindash");
       }
-
-    } catch (err) {
-      console.error('Login error:', err);
-      alert(err.message || "Login failed. Please check your credentials and try again.");
-    } finally {
-      setLoading(false);
     }
-  };
+
+  } catch (err) {
+    console.error('Login error:', err);
+    alert(err.message || "Login failed. Please check your credentials and try again.");
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   const isFormValid = !errors.email && !errors.password && email && password;
 

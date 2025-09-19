@@ -13,12 +13,13 @@ import { DoctorService } from './doctor.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
+import { CompleteProfileDto } from './dto/complete-profile.dto';
 
 @Controller('doctors')
 export class DoctorController {
   constructor(private readonly doctorService: DoctorService) {}
 
-  // ✅ Admin can create doctor
+  // ✅ Admin creates doctor account (email, password, district)
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
   @Post('create')
@@ -32,38 +33,28 @@ export class DoctorController {
     );
   }
 
-  // ✅ Public login (no guard)
-  @Post('login')
-  async loginDoctor(@Body() body: { email: string; password: string }) {
-    const doctor = await this.doctorService.validateDoctor(
-      body.email,
-      body.password,
-    );
-    if (!doctor) {
-      throw new UnauthorizedException('Invalid email or password');
-    }
-
-    return {
-      message: 'Login successful',
-      doctor: {
-        id: doctor._id,
-        email: doctor.email,
-        role: doctor.role,
-        district: doctor.district,
-      },
-    };
+  // ✅ Doctor completes profile
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('doctor')
+  @Post('complete-profile')
+  async completeProfile(@Req() req: any, @Body() body: CompleteProfileDto) {
+    return this.doctorService.completeProfile(req.user.sub, body);
   }
 
-  // ✅ Doctor self-profile
+  // ✅ Check profile status
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('doctor')
+  @Get('profile-status')
+  async checkProfileStatus(@Req() req: any) {
+    return this.doctorService.checkProfileStatus(req.user.sub);
+  }
+
+  // ✅ Doctor self-profile (fetch full info from DB)
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('doctor')
   @Get('profile')
-  getProfile(@Req() req: any) {
-    return {
-      email: req.user.email,
-      role: req.user.role,
-      district: req.user.district,
-    };
+  async getProfile(@Req() req: any) {
+    return this.doctorService.findById(req.user.sub);
   }
 
   // ✅ Admin can fetch all doctors
@@ -80,5 +71,12 @@ export class DoctorController {
   @Delete(':id')
   async deleteDoctor(@Param('id') id: string) {
     return this.doctorService.deleteDoctor(id);
+  }
+
+  // ✅ Universal: logged-in doctor fetch their own profile
+  @UseGuards(JwtAuthGuard)
+  @Get('me')
+  async getMyProfile(@Req() req: any) {
+    return this.doctorService.findById(req.user.sub);
   }
 }

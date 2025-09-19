@@ -7,13 +7,29 @@ export class Doctor extends Document {
   email: string;
 
   @Prop({ required: true })
-  password: string; // will be hashed
+  password: string; // hashed in service
 
   @Prop({ default: 'doctor' })
   role: string;
 
   @Prop()
-  district?: string; // optional extra field
+  district?: string;
+
+  // 👇 Profile completion fields
+  @Prop()
+  fullName?: string;
+
+  @Prop()
+  licenseNumber?: string;
+
+  @Prop()
+  specialization?: string;
+
+  @Prop()
+  hospitalClinic?: string;
+
+  @Prop({ default: false })
+  isProfileCompleted: boolean;
 }
 
 export const DoctorSchema = SchemaFactory.createForClass(Doctor);

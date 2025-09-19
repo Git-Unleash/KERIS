@@ -11,6 +11,8 @@ import Developer from "./devloper";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import Heatmap from "./pages/doctor/Heatmap";
 import Profile from "./pages/doctor/Profile";
+import UpdateVisitForm from "./pages/doctor/UpdateVisitForm";
+import PatientHistory from "./pages/doctor/viewhistory";
 
 function App() {
   return (
@@ -67,6 +69,8 @@ function App() {
         <Route path="/dev" element={<Developer />} />
         
         <Route path="/admindash" element={<AdminDashboard />} />
+        <Route path="/doctor/update-visit" element={<UpdateVisitForm />} />
+        <Route path="/doctor/patient-history" element={<PatientHistory />} />
       </Routes>
     </Router>
   );

@@ -33,7 +33,9 @@ export default function PatientDetails() {
     const date = new Date(dateString);
     return date.toLocaleDateString("en-GB"); // DD/MM/YYYY format
   };
-
+ const handleViewHistory = (patient) => {
+  navigate('/doctor/patient-history', { state: { patient } });
+};
   // Transform backend data to match frontend structure
   const transformPatientData = (backendPatient) => {
     return {
@@ -456,21 +458,34 @@ export default function PatientDetails() {
                   </div>
                 </div>
 
-                {/* View Details Button */}
-                <div className="flex items-center gap-2 mt-4">
-                  <button
-                    className="flex-1 bg-gradient-to-r from-[#1E88E5] to-[#1976D2] text-white font-semibold py-2 rounded-lg flex items-center justify-center gap-2 hover:from-[#1976D2] hover:to-[#1E88E5] transition"
-                    onClick={e => { 
-                      e.stopPropagation(); 
-                      handleViewDetails(p);
-                    }}
-                  >
-                    <svg width="20" height="20" fill="none">
-                      <path d="M10 4a6 6 0 100 12A6 6 0 0010 4zm0 9a3 3 0 110-6 3 3 0 010 6z" stroke="#fff" strokeWidth="2"/>
-                    </svg>
-                    View Details
-                  </button>
-                </div>
+                {/* View Details & History Buttons */}
+<div className="flex items-center gap-2 mt-4">
+  <button
+    className="flex-1 bg-gradient-to-r from-[#1E88E5] to-[#1976D2] text-white font-semibold py-2 rounded-lg flex items-center justify-center gap-2 hover:from-[#1976D2] hover:to-[#1E88E5] transition-all duration-300"
+    onClick={e => { 
+      e.stopPropagation(); 
+      handleViewDetails(p);
+    }}
+  >
+    <svg width="18" height="18" fill="none">
+      <path d="M10 4a6 6 0 100 12A6 6 0 0010 4zm0 9a3 3 0 110-6 3 3 0 010 6z" stroke="#fff" strokeWidth="2"/>
+    </svg>
+    View Details
+  </button>
+  
+  <button
+    className="flex-1 bg-gradient-to-r from-[#10B981] to-[#059669] text-white font-semibold py-2 rounded-lg flex items-center justify-center gap-2 hover:from-[#059669] hover:to-[#10B981] transition-all duration-300 shadow-sm hover:shadow-md"
+    onClick={e => { 
+      e.stopPropagation(); 
+      handleViewHistory(p);
+    }}
+  >
+    <svg width="18" height="18" fill="none" viewBox="0 0 24 24">
+      <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+    View History
+  </button>
+</div>
               </div>
             ))}
           </div>
