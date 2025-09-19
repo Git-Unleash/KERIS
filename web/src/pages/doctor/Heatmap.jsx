@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import "leaflet.heat";
 import L from "leaflet";
 
+
 // Dummy disease list for dropdown
 const diseaseList = [
   "Dengue",
@@ -22,11 +23,14 @@ const diseaseList = [
   "Other"
 ];
 
+
 const keralaCenter = [10.8505, 76.2711];
+
 
 function HeatLayer({ points }) {
   const map = useMap();
   const layerRef = useRef();
+
 
   React.useEffect(() => {
     if (!map) return;
@@ -57,6 +61,7 @@ function HeatLayer({ points }) {
   return null;
 }
 
+
 export default function Heatmap() {
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
@@ -71,17 +76,20 @@ export default function Heatmap() {
   const [loading, setLoading] = useState(true);
   const [statistics, setStatistics] = useState({});
 
+
   // Filtered disease list for dropdown search
   const filteredDiseases = useMemo(
     () => diseaseList.filter(d => d.toLowerCase().includes(search.toLowerCase())),
     [search]
   );
 
+
   // Fetch data from backend on component mount
   useEffect(() => {
     fetchDiseaseReports();
     fetchStatistics();
   }, []);
+
 
   // API call to fetch disease reports
   const fetchDiseaseReports = async () => {
@@ -99,6 +107,7 @@ export default function Heatmap() {
     }
   };
 
+
   // API call to fetch statistics
   const fetchStatistics = async () => {
     try {
@@ -110,6 +119,7 @@ export default function Heatmap() {
       console.error('Error fetching statistics:', error);
     }
   };
+
 
   // Group data by location and aggregate diseases (for active cases only)
   const locationData = useMemo(() => {
@@ -141,12 +151,14 @@ export default function Heatmap() {
     return Object.values(grouped);
   }, [heatmapData]);
 
+
   // Filter location data by selected disease
   const filteredLocationData = useMemo(() => {
     if (!selectedDisease) return locationData;
     
     return locationData.filter(loc => loc.diseases[selectedDisease]);
   }, [locationData, selectedDisease]);
+
 
   // Prepare points for leaflet.heat ([lat, lng, intensity])
   const heatPoints = useMemo(() => {
@@ -167,6 +179,7 @@ export default function Heatmap() {
       0.8 // Fixed intensity for individual cases
     ]);
   }, [heatmapData, selectedDisease]);
+
 
   // Handle upload (add new disease data)
   const handleUpload = async (e) => {
@@ -199,6 +212,7 @@ export default function Heatmap() {
         }),
       });
 
+
       const result = await response.json();
       console.log('Upload response:', result);
       
@@ -225,6 +239,7 @@ export default function Heatmap() {
     }
   };
 
+
   // Handle marking case as cured
   const handleMarkCured = async (caseId) => {
     try {
@@ -232,8 +247,10 @@ export default function Heatmap() {
         method: 'PATCH'
       });
 
+
       const result = await response.json();
       console.log('Mark cured response:', result);
+
 
       if (response.ok) {
         await fetchDiseaseReports();
@@ -246,9 +263,10 @@ export default function Heatmap() {
     }
   };
 
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F5F5F5] py-8 px-4 flex items-center justify-center">
+      <div className="min-h-screen bg-[#F5F5F5] py-8 px-4 flex items-center justify-center ml-60 mt-16">
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#1E88E5] mx-auto"></div>
           <p className="mt-4 text-[#666]">Loading disease reports...</p>
@@ -257,13 +275,22 @@ export default function Heatmap() {
     );
   }
 
+
   return (
-    <div className="min-h-screen bg-[#F5F5F5] py-8 px-4">
+    <div 
+      className="min-h-screen bg-[#F5F5F5] py-8 px-4"
+      style={{ 
+        marginLeft: '11px', // Space for sidebar
+        marginTop: '80px',   // Space for navbar
+        position: 'relative',
+        zIndex: 1
+      }}
+    >
       <div className="max-w-6xl mx-auto">
         <div className="font-bold text-2xl text-[#1E88E5] mb-6">Disease Heatmap</div>
         
         {/* Updated Form with Phone Number */}
-        <div className="bg-white rounded-lg p-6 shadow mb-6">
+        <div className="bg-white rounded-lg p-6 shadow mb-6 relative z-10">
           <h3 className="text-lg font-semibold text-[#333] mb-4">Report New Disease Case</h3>
           
           <form onSubmit={handleUpload} className="space-y-4">
@@ -307,6 +334,7 @@ export default function Heatmap() {
               </div>
             </div>
 
+
             {/* Second Row - Phone Number and Home Address */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
@@ -341,6 +369,7 @@ export default function Heatmap() {
               </div>
             </div>
 
+
             {/* Submit Button */}
             <div className="flex justify-end pt-2">
               <button
@@ -362,7 +391,7 @@ export default function Heatmap() {
         </div>
         
         {uploadError && (
-          <div className="text-[#EF4444] mb-4 p-4 bg-red-50 rounded-lg border border-red-200">
+          <div className="text-[#EF4444] mb-4 p-4 bg-red-50 rounded-lg border border-red-200 relative z-10">
             <div className="flex items-center gap-2">
               <svg className="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
@@ -372,7 +401,7 @@ export default function Heatmap() {
           </div>
         )}
         
-        <div className="mb-4 flex gap-4 items-center">
+        <div className="mb-4 flex gap-4 items-center relative z-10">
           <select
             className="border rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#1E88E5] focus:border-transparent"
             value={selectedDisease}
@@ -390,11 +419,18 @@ export default function Heatmap() {
           </div>
         </div>
         
-        <div className="w-full h-[600px] rounded-xl overflow-hidden shadow bg-white">
+        {/* Map Container with proper z-index */}
+        <div 
+          className="w-full h-[600px] rounded-xl overflow-hidden shadow bg-white"
+          style={{ 
+            position: 'relative',
+            zIndex: 5 // Lower than sidebar/navbar but higher than background
+          }}
+        >
           <MapContainer
             center={keralaCenter}
             zoom={7.5}
-            style={{ width: "100%", height: "600px" }}
+            style={{ width: "100%", height: "600px", zIndex: 5 }}
             scrollWheelZoom={true}
           >
             <TileLayer
@@ -441,6 +477,7 @@ export default function Heatmap() {
                         {locationItem.totalCount}
                       </span>
                     </div>
+
 
                     {/* Individual cases for this location */}
                     <div style={{ marginTop: "8px", maxHeight: "200px", overflow: "auto" }}>
@@ -496,13 +533,13 @@ export default function Heatmap() {
           </MapContainer>
         </div>
         
-        <div className="mt-4 text-[#666] text-sm">
+        <div className="mt-4 text-[#666] text-sm relative z-10">
           <b>Tip:</b> Redder areas indicate more active cases. Select a disease to view its specific spread. 
           Click a marker to see case details and mark cases as cured.
         </div>
         
         {/* Statistics Panel */}
-        <div className="mt-6 bg-white rounded-lg p-4 shadow">
+        <div className="mt-6 bg-white rounded-lg p-4 shadow relative z-10">
           <h3 className="font-semibold text-[#333] mb-3">Disease Statistics</h3>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             <div className="text-center">
@@ -540,6 +577,7 @@ export default function Heatmap() {
             </div>
           </div>
 
+
           {/* Disease breakdown */}
           {statistics.casesByDisease && Object.keys(statistics.casesByDisease).length > 0 && (
             <div className="mt-6">
@@ -562,4 +600,3 @@ export default function Heatmap() {
     </div>
   );
 }
-

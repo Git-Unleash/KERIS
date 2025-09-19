@@ -159,137 +159,13 @@ const InfoField = ({ label, value }) => {
 };
 
 // =====================
-// API wrappers
+// API wrappers (removed OTP related functions)
 // =====================
-const sendOTPToPatient = (phone) => postJson("/patients/send-otp", { phone }).then(r => r.data);
-const validateOTP = (phone, otp) =>
-  postJson("/patients/verify-otp", { phone, otp })
-    .then(r => r.data?.verified === true)
-    .catch(() => false);
-
-
-
 const fetchReportsByPatient = (pid) => api.get(`/patients/${pid}/reports`).then(r => r.data);
 
 // =====================
-// Modals (keeping same as before)
+// Modals (removed OTP Modal)
 // =====================
-function OTPModal({ phone, onClose, onVerified }) {
-  const [otpValues, setOtpValues] = useState(Array(6).fill(""));
-  const [isVerifying, setIsVerifying] = useState(false);
-  const [isSending, setIsSending] = useState(false);
-  const [otpError, setOtpError] = useState("");
-  const [timeRemaining, setTimeRemaining] = useState(60);
-
-  useEffect(() => {
-    const init = async () => {
-      try {
-        setIsSending(true);
-        await sendOTPToPatient(phone);
-      } catch {
-        setOtpError("Failed to send OTP. Please try again.");
-      } finally {
-        setIsSending(false);
-      }
-    };
-    init();
-    const t = setInterval(() => setTimeRemaining(t => (t > 0 ? t - 1 : 0)), 1000);
-    return () => clearInterval(t);
-  }, [phone]);
-
-  const handleChange = (i, v) => {
-    if (v !== "" && !/^[0-9]$/.test(v)) return;
-    const next = [...otpValues];
-    next[i] = v;
-    setOtpValues(next);
-    if (v && i < 5) document.getElementById(`otp-input-${i + 1}`)?.focus();
-    setOtpError("");
-  };
-
-  const verify = async () => {
-    const otp = otpValues.join("");
-    if (otp.length === 6) {
-      setIsVerifying(true);
-      try {
-        const ok = await validateOTP(phone, otp);
-        ok ? onVerified() : setOtpError("Invalid OTP. Please check and try again.");
-      } catch {
-        setOtpError("OTP verification failed. Please try again.");
-      } finally {
-        setIsVerifying(false);
-      }
-    }
-  };
-
-  const resend = async () => {
-    try {
-      setIsSending(true);
-      setOtpError("");
-      await sendOTPToPatient(phone);
-      setTimeRemaining(60);
-      setOtpValues(Array(6).fill(""));
-      document.getElementById("otp-input-0")?.focus();
-    } catch {
-      setOtpError("Failed to resend OTP. Please try again.");
-    } finally {
-      setIsSending(false);
-    }
-  };
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-      <div className="bg-white rounded-xl w-[90vw] max-w-[400px] shadow-lg">
-        <div className="bg-[#1E88E5] rounded-t-xl px-6 py-4">
-          <h2 className="text-white text-lg font-semibold">Patient Privacy Verification</h2>
-        </div>
-        <div className="px-6 py-6">
-          <div className="mb-2 text-[#333] font-medium">OTP has been sent to patient's registered mobile number</div>
-          <div className="mb-4 text-[#666] text-sm">
-            OTP sent to <span className="font-mono">{phone?.replace(/(\+91)?(\d+)(\d{4})/, "$1****$3")}</span>
-          </div>
-
-          {isSending && (
-            <div className="mb-4 text-[#1E88E5] text-sm flex items-center gap-2">
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-[#1E88E5]"></div>
-              Sending OTP...
-            </div>
-          )}
-
-          <div className="flex gap-2 justify-center mb-2">
-            {otpValues.map((v, idx) => (
-              <input
-                key={idx}
-                id={`otp-input-${idx}`}
-                type="text"
-                inputMode="numeric"
-                maxLength="1"
-                className={`w-10 h-12 text-center text-xl border rounded focus:outline-none ${v ? "border-[#1E88E5]" : "border-[#ccc]"}`}
-                value={v}
-                onChange={(e) => handleChange(idx, e.target.value)}
-                autoFocus={idx === 0}
-                disabled={isVerifying || isSending}
-              />
-            ))}
-          </div>
-          {otpError && <div className="text-[#EF4444] text-sm mb-2">{otpError}</div>}
-          <div className="flex gap-2 mt-4">
-            <button className="flex-1 bg-[#1E88E5] text-white font-semibold py-2 rounded disabled:opacity-60" disabled={otpValues.join("").length !== 6 || isVerifying || isSending} onClick={verify}>
-              {isVerifying ? "Verifying..." : "Verify OTP"}
-            </button>
-            <button className="flex-1 bg-[#F5F5F5] text-[#1E88E5] font-semibold py-2 rounded border border-[#1E88E5] disabled:opacity-60" disabled={timeRemaining > 0 || isSending} onClick={resend}>
-              {isSending ? "Sending..." : "Resend OTP"}
-            </button>
-          </div>
-          <div className="flex justify-between items-center mt-3">
-            <button className="text-[#666] px-3 py-1 rounded hover:bg-[#eee]" onClick={onClose}>Cancel</button>
-            <span className="text-xs text-[#666]">Resend OTP in 0:{timeRemaining.toString().padStart(2, "0")}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function ReportListModal({ patientReports, patientName, onClose, onSelectReport }) {
   if (!patientReports?.length) return null;
   return (
@@ -382,8 +258,7 @@ export default function PatientDetailsView() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const [showOtpModal, setShowOtpModal] = useState(false);
-  const [otpVerified, setOtpVerified] = useState(false);
+  // Removed OTP related states
   const [viewingReport, setViewingReport] = useState(null);
   const [showReportList, setShowReportList] = useState(false);
   const [currentPatientReports, setCurrentPatientReports] = useState([]);
@@ -400,14 +275,12 @@ export default function PatientDetailsView() {
           const p = await fetchPatientById(patientId); // This now returns mapped data
           if (!cancelled) {
             setPatient(p);
-            setShowOtpModal(true);
           }
         } else if (location.state?.patient?._id) {
           if (!cancelled) {
             // Also map location state data if it comes from backend
             const mappedPatient = mapBackendToFrontend(location.state.patient);
             setPatient(mappedPatient);
-            setShowOtpModal(true);
           }
         } else {
           navigate("/doctor/patient-details");
@@ -423,11 +296,7 @@ export default function PatientDetailsView() {
     return () => { cancelled = true; };
   }, [patientId, location.state, navigate]);
 
-  const handleOtpVerified = () => {
-    setOtpVerified(true);
-    setShowOtpModal(false);
-  };
-
+  // Simplified view reports function (no OTP)
   const viewPatientReports = async (pid) => {
     try {
       const backendReports = await fetchReportsByPatient(pid);
@@ -448,6 +317,7 @@ export default function PatientDetailsView() {
     }
   };
 
+  // Simplified update visit function (no OTP)
   const handleUpdateVisit = () => {
     navigate("/doctor/update-visit", { state: { patient } });
   };
@@ -570,129 +440,97 @@ export default function PatientDetailsView() {
           Back to Patient List
         </button>
 
-        
-
-        {showOtpModal && (
-          <OTPModal
-            phone={patient.phone}
-            onClose={() => navigate("/doctor/patient-details")}
-            onVerified={handleOtpVerified}
-          />
-        )}
-
-        {otpVerified && (
-          <div className="bg-white rounded-xl shadow-lg p-6">
-            <div className="border-b border-gray-200 pb-4 mb-6">
-              <div className="text-[#1E88E5] font-bold text-2xl mb-2">Patient Details - {patientData.fullName || "Unknown"}</div>
-              <div className="text-[#666] text-sm">
-                Digital Health ID: <span className="font-mono font-bold text-[#1E88E5]">{patientData.healthId || patientData.id || "Not provided"}</span>
-              </div>
-              <div className="text-[#666] text-xs">
-                Patient Database ID: <span className="font-mono">{patientData._id || "Not provided"}</span>
-              </div>
+        <div className="bg-white rounded-xl shadow-lg p-6">
+          <div className="border-b border-gray-200 pb-4 mb-6">
+            <div className="text-[#1E88E5] font-bold text-2xl mb-2">Patient Details - {patientData.fullName || "Unknown"}</div>
+            <div className="text-[#666] text-sm">
+              Digital Health ID: <span className="font-mono font-bold text-[#1E88E5]">{patientData.healthId || patientData.id || "Not provided"}</span>
             </div>
-
-            <div className="space-y-6 mb-8">
-              {sections.map((section, idx) => (
-                <div key={idx} className={`${section.bgColor} rounded-lg p-4`}>
-                  <h3 className={`${section.textColor} font-semibold text-lg mb-3 flex items-center gap-2`}>
-                    <svg width="20" height="20" fill="none">{section.icon}</svg>
-                    {section.title}
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3">
-                    {section.fields.map(([label, value], i) => (
-                      <InfoField key={i} label={label} value={value} />
-                    ))}
-                  </div>
-                </div>
-              ))}
-
-              {patientData.fileUrls?.length > 0 && (
-                <div className="bg-[#F3E5F5] rounded-lg p-4">
-                  <h3 className="text-[#7B1FA2] font-semibold text-lg mb-3 flex items-center gap-2">
-                    <svg width="20" height="20" fill="none"><path d="M14 2H6a2 2 0 00-2 2v16l4-2 4 2 4-2V4a2 2 0 00-2-2z" stroke="#7B1FA2" strokeWidth="1.5"/></svg>
-                    Uploaded Documents ({patientData.fileUrls.length})
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {patientData.fileUrls.map((fileUrl, idx) => (
-                      <div key={idx} className="flex items-center gap-2 p-2 bg-white rounded border">
-                        <svg width="16" height="16" fill="none"><path d="M4 2v16l4-2 4 2V2H4z" stroke="#7B1FA2" strokeWidth="1.2"/></svg>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm truncate">{fileUrl.split("/").pop()}</div>
-                          <a href={`${API_BASE_URL}${fileUrl}`} target="_blank" rel="noopener noreferrer" className="text-xs text-[#1E88E5] hover:underline">View File</a>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="bg-[#E3F2FD] rounded-lg p-4">
-                <h3 className="text-[#1E88E5] font-semibold text-lg mb-3 flex items-center gap-2">
-                  <svg width="20" height="20" fill="none"><path d="M9 12h6M9 16h6M9 8h6M4 6h16M6 2v4M18 2v4" stroke="#1E88E5" strokeWidth="1.5" strokeLinecap="round"/></svg>
-                  Previous Consultations
-                </h3>
-                <div className="text-[#666] text-sm mb-2">Latest patient interactions and medical history</div>
-                <div className="border border-gray-200 rounded-lg overflow-hidden">
-                  <div className="bg-gray-50 px-4 py-2 grid grid-cols-5 gap-4 text-xs font-semibold text-gray-600 uppercase">
-                    {["Visit Date", "Status", "Complaint", "Registered", "Actions"].map((h) => <div key={h}>{h}</div>)}
-                  </div>
-                  <div className="px-4 py-3 border-b grid grid-cols-5 gap-4 items-center">
-                    <div className="text-sm">{patientData.lastVisit ? new Date(patientData.lastVisit).toLocaleDateString() : "No visits yet"}</div>
-                    <div><span className={`px-2 py-1 rounded-full text-xs font-semibold ${patientData.status === "Critical" ? "bg-red-100 text-red-700" : patientData.status === "Needs Attention" ? "bg-yellow-100 text-yellow-700" : "bg-green-100 text-green-700"}`}>{patientData.status || "Unknown"}</span></div>
-                    <div className="text-sm">{patientData.complaint || "General checkup"}</div>
-                    <div className="text-sm">{patientData.createdAt ? new Date(patientData.createdAt).toLocaleDateString() : "N/A"}</div>
-                    <div><button onClick={() => viewPatientReports(patientData._id)} className="text-[#1E88E5] text-xs font-semibold hover:underline">View Reports</button></div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-[#E8F5E8] rounded-lg p-4">
-                <h3 className="text-[#2E7D32] font-semibold text-lg mb-3 flex items-center gap-2">
-                  <svg width="20" height="20" fill="none">
-                    <path
-                      d="M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                      stroke="#2E7D32"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                  Patient Consent & Privacy
-                </h3>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="flex items-center gap-2">
-                    <div className={`w-4 h-4 rounded-full ${patientData.consent1 ? "bg-green-500" : "bg-red-500"}`}></div>
-                    <span className="text-sm font-medium">
-                      Treatment Consent: {patientData.consent1 ? "Provided" : "Not Provided"}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <div className={`w-4 h-4 rounded-full ${patientData.consent2 ? "bg-green-500" : "bg-red-500"}`}></div>
-                    <span className="text-sm font-medium">
-                      Data Sharing Consent: {patientData.consent2 ? "Provided" : "Not Provided"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="border-t border-gray-200 pt-6">
-              <button
-                onClick={handleUpdateVisit}
-                className="w-full bg-[#1E88E5] hover:bg-[#1565C0] text-white font-semibold py-3 rounded-xl flex items-center justify-center gap-2 text-lg transition-colors"
-              >
-                <svg width="22" height="22" fill="none">
-                  <rect x="4" y="4" width="14" height="14" rx="4" stroke="#fff" strokeWidth="1.5" />
-                  <path d="M11 8v6M8 11h6" stroke="#fff" strokeWidth="1.5" />
-                </svg>
-                Update Current Visit
-              </button>
+            <div className="text-[#666] text-xs">
+              Patient Database ID: <span className="font-mono">{patientData._id || "Not provided"}</span>
             </div>
           </div>
-        )}
+
+          <div className="space-y-6 mb-8">
+            {sections.map((section, idx) => (
+              <div key={idx} className={`${section.bgColor} rounded-lg p-4`}>
+                <h3 className={`${section.textColor} font-semibold text-lg mb-3 flex items-center gap-2`}>
+                  <svg width="20" height="20" fill="none">{section.icon}</svg>
+                  {section.title}
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3">
+                  {section.fields.map(([label, value], i) => (
+                    <InfoField key={i} label={label} value={value} />
+                  ))}
+                </div>
+              </div>
+            ))}
+
+            {patientData.fileUrls?.length > 0 && (
+              <div className="bg-[#F3E5F5] rounded-lg p-4">
+                <h3 className="text-[#7B1FA2] font-semibold text-lg mb-3 flex items-center gap-2">
+                  <svg width="20" height="20" fill="none"><path d="M14 2H6a2 2 0 00-2 2v16l4-2 4 2 4-2V4a2 2 0 00-2-2z" stroke="#7B1FA2" strokeWidth="1.5"/></svg>
+                  Uploaded Documents ({patientData.fileUrls.length})
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {patientData.fileUrls.map((fileUrl, idx) => (
+                    <div key={idx} className="flex items-center gap-2 p-2 bg-white rounded border">
+                      <svg width="16" height="16" fill="none"><path d="M4 2v16l4-2 4 2V2H4z" stroke="#7B1FA2" strokeWidth="1.2"/></svg>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm truncate">{fileUrl.split("/").pop()}</div>
+                        <a href={`${API_BASE_URL}${fileUrl}`} target="_blank" rel="noopener noreferrer" className="text-xs text-[#1E88E5] hover:underline">View File</a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div className="bg-[#E8F5E8] rounded-lg p-4">
+              <h3 className="text-[#2E7D32] font-semibold text-lg mb-3 flex items-center gap-2">
+                <svg width="20" height="20" fill="none">
+                  <path
+                    d="M9 12l2 2 4-4M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    stroke="#2E7D32"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                Patient Consent & Privacy
+              </h3>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="flex items-center gap-2">
+                  <div className={`w-4 h-4 rounded-full ${patientData.consent1 ? "bg-green-500" : "bg-red-500"}`}></div>
+                  <span className="text-sm font-medium">
+                    Treatment Consent: {patientData.consent1 ? "Provided" : "Not Provided"}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <div className={`w-4 h-4 rounded-full ${patientData.consent2 ? "bg-green-500" : "bg-red-500"}`}></div>
+                  <span className="text-sm font-medium">
+                    Data Sharing Consent: {patientData.consent2 ? "Provided" : "Not Provided"}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="border-t border-gray-200 pt-6">
+            <button
+              onClick={handleUpdateVisit}
+              className="w-full bg-[#1E88E5] hover:bg-[#1565C0] text-white font-semibold py-3 rounded-xl flex items-center justify-center gap-2 text-lg transition-colors"
+            >
+              <svg width="22" height="22" fill="none">
+                <rect x="4" y="4" width="14" height="14" rx="4" stroke="#fff" strokeWidth="1.5" />
+                <path d="M11 8v6M8 11h6" stroke="#fff" strokeWidth="1.5" />
+              </svg>
+              Update Current Visit
+            </button>
+          </div>
+        </div>
 
         {showReportList && (
           <ReportListModal
