@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
@@ -8,35 +8,37 @@ export default function Profile() {
     fullName: "",
     licenseNumber: "",
     specialization: "",
-    hospital: ""
+    hospitalClinic: ""   // ✅ must match backend field
   });
-
-  // Check if user is doctor and if profile already exists
-  useEffect(() => {
-    // You can set userType in localStorage/sessionStorage at login
-    const userType = localStorage.getItem("userType");
-    const doctorProfile = localStorage.getItem("doctorProfile");
-
-    // Only allow doctors to access this page
-    if (userType !== "doctor") {
-      // Redirect admins or others to their dashboard
-      navigate("/admindash", { replace: true });
-      return;
-    }
-
-    // If doctor profile already exists, redirect to doctor dashboard
-    if (doctorProfile) {
-      navigate("/doctor/dashboard", { replace: true });
-    }
-  }, [navigate]);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = e => {
-    e.preventDefault();
-    localStorage.setItem("doctorProfile", JSON.stringify(form));
+  const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  try {
+    // 🔑 get token from sessionStorage
+    const token = sessionStorage.getItem("access_token");
+
+    // 📡 send to backend
+    const res = await axios.post(
+      "http://localhost:3000/doctors/complete-profile",
+      form,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    console.log("Profile updated:", res.data);
+
+    // ✅ store updated doctor in sessionStorage
+    sessionStorage.setItem("doctorProfile", JSON.stringify(res.data));
+
+    // 🚀 navigate to dashboard
     navigate("/doctor/dashboard");
   } catch (err) {
     console.error("Error updating profile:", err);
@@ -98,6 +100,7 @@ export default function Profile() {
             required
           />
         </div>
+
         <button
           type="submit"
           className="w-full bg-[#1E88E5] text-white font-semibold py-2 rounded hover:bg-[#1565C0] transition"

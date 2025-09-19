@@ -2,18 +2,22 @@ import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
 
+
 // Configure axios base URL
 const API_BASE_URL = "http://localhost:3000";
 axios.defaults.baseURL = API_BASE_URL;
+
 
 // Storage utilities
 const STORAGE_KEY = 'keris_patient_reports';
 const saveReportsToStorage = (reports) => localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
 const loadReportsFromStorage = () => JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
 
+
 // Prescription Manager Component (unchanged)
 function PrescriptionManager({ prescriptions, setPrescriptions }) {
   const [newMed, setNewMed] = useState({ name: "", instructions: "", morning: 0, afternoon: 0, night: 0 });
+
 
   const addMedicine = () => {
     if (newMed.name.trim()) {
@@ -22,13 +26,16 @@ function PrescriptionManager({ prescriptions, setPrescriptions }) {
     }
   };
 
+
   const updateMedicine = (id, field, value) => {
     setPrescriptions(prescriptions.map(med => med.id === id ? { ...med, [field]: value } : med));
   };
 
+
   const removeMedicine = (id) => {
     setPrescriptions(prescriptions.filter(med => med.id !== id));
   };
+
 
   return (
     <div className="mb-4">
@@ -181,16 +188,19 @@ function PrescriptionManager({ prescriptions, setPrescriptions }) {
   );
 }
 
+
 // Main Update Visit Form Component
 export default function UpdateVisitForm() {
   const location = useLocation();
   const navigate = useNavigate();
   const patient = location.state?.patient;
 
+
   // NEW STATE FOR DOCTOR LOADING
   const [doctorLoading, setDoctorLoading] = useState(true);
   const [doctorError, setDoctorError] = useState(null);
   const [doctorData, setDoctorData] = useState(null); // Store complete doctor data
+
 
   const [form, setForm] = useState({
     doctorName: "",
@@ -215,6 +225,7 @@ export default function UpdateVisitForm() {
     treatment: ""
   });
 
+
   const [prescriptions, setPrescriptions] = useState([]);
   const [uploadedFiles, setUploadedFiles] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("Lab Reports");
@@ -222,6 +233,7 @@ export default function UpdateVisitForm() {
   const [uploadProgress, setUploadProgress] = useState({});
   const [previewFile, setPreviewFile] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
+
 
   // DOCTOR PROFILE FETCH FUNCTION
   const fetchDoctorProfile = async () => {
@@ -236,6 +248,7 @@ export default function UpdateVisitForm() {
         throw new Error('No access token found. Please log in again.');
       }
 
+
       const response = await fetch('http://localhost:3000/doctors/me', {
         method: 'GET',
         headers: {
@@ -243,6 +256,7 @@ export default function UpdateVisitForm() {
           'Authorization': `Bearer ${token}`
         }
       });
+
 
       if (!response.ok) {
         if (response.status === 401) {
@@ -256,6 +270,7 @@ export default function UpdateVisitForm() {
           throw new Error(`Failed to fetch doctor profile: ${response.status}`);
         }
       }
+
 
       const fetchedDoctorData = await response.json();
       console.log('Doctor profile fetched successfully:', fetchedDoctorData);
@@ -271,6 +286,7 @@ export default function UpdateVisitForm() {
         specialization: fetchedDoctorData.specialization || "",
         hospitalName: fetchedDoctorData.hospitalClinic || ""
       }));
+
 
       // Also store in localStorage for backup
       const doctorProfile = {
@@ -299,6 +315,7 @@ export default function UpdateVisitForm() {
     }
   };
 
+
   // MODIFIED useEffect TO FETCH DOCTOR PROFILE
   useEffect(() => {
     if (!patient) {
@@ -306,14 +323,17 @@ export default function UpdateVisitForm() {
       return;
     }
 
+
     // Fetch doctor profile when component mounts
     fetchDoctorProfile();
   }, [patient, navigate]);
+
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm(prev => ({ ...prev, [name]: value }));
   };
+
 
   // FILE UPLOAD FUNCTIONALITY (unchanged)
   const fileCategories = [
@@ -324,6 +344,7 @@ export default function UpdateVisitForm() {
     { id: "other", label: "Other", icon: "📎" }
   ];
 
+
   const acceptedFileTypes = {
     'application/pdf': ['.pdf'],
     'image/jpeg': ['.jpg', '.jpeg'],
@@ -332,12 +353,15 @@ export default function UpdateVisitForm() {
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx']
   };
 
+
   const maxFileSize = 10 * 1024 * 1024; // 10MB
+
 
   const validateFile = (file) => {
     if (file.size > maxFileSize) {
       return { valid: false, error: `File size must be less than ${maxFileSize / (1024 * 1024)}MB` };
     }
+
 
     const isValidType = Object.keys(acceptedFileTypes).includes(file.type) ||
                        Object.values(acceptedFileTypes).flat().some(ext => file.name.toLowerCase().endsWith(ext));
@@ -346,10 +370,13 @@ export default function UpdateVisitForm() {
       return { valid: false, error: 'File type not supported. Please upload PDF, JPG, PNG, DOC, or DOCX files.' };
     }
 
+
     return { valid: true };
   };
 
+
   const generateFileId = () => Date.now() + Math.random().toString(36).substr(2, 9);
+
 
   const handleFileUpload = (files) => {
     Array.from(files).forEach(file => {
@@ -358,6 +385,7 @@ export default function UpdateVisitForm() {
         alert(validation.error);
         return;
       }
+
 
       const fileId = generateFileId();
       const fileInfo = {
@@ -371,8 +399,10 @@ export default function UpdateVisitForm() {
         url: URL.createObjectURL(file)
       };
 
+
       setUploadProgress(prev => ({ ...prev, [fileId]: 0 }));
       setUploadedFiles(prev => [...prev, fileInfo]);
+
 
       let progress = 0;
       const uploadInterval = setInterval(() => {
@@ -392,15 +422,18 @@ export default function UpdateVisitForm() {
     });
   };
 
+
   const handleDragOver = (e) => {
     e.preventDefault();
     setIsDragging(true);
   };
 
+
   const handleDragLeave = (e) => {
     e.preventDefault();
     setIsDragging(false);
   };
+
 
   const handleDrop = (e) => {
     e.preventDefault();
@@ -411,12 +444,14 @@ export default function UpdateVisitForm() {
     }
   };
 
+
   const handleFileInputChange = (e) => {
     const files = e.target.files;
     if (files.length > 0) {
       handleFileUpload(files);
     }
   };
+
 
   const deleteFile = (fileId) => {
     setUploadedFiles(prev => {
@@ -433,9 +468,11 @@ export default function UpdateVisitForm() {
     });
   };
 
+
   const viewFile = (file) => {
     setPreviewFile(file);
   };
+
 
   const downloadFile = (file) => {
     const link = document.createElement('a');
@@ -446,6 +483,7 @@ export default function UpdateVisitForm() {
     document.body.removeChild(link);
   };
 
+
   const getFileIcon = (fileType) => {
     if (fileType.includes('pdf')) return '📄';
     if (fileType.includes('image')) return '🖼️';
@@ -453,153 +491,170 @@ export default function UpdateVisitForm() {
     return '📎';
   };
 
-  // UPDATED Save report to backend
-  // UPDATED Save report to backend
-const handleSaveReport = async () => {
-  try {
-    setIsSaving(true);
 
-    // Get token from sessionStorage
-    const token = sessionStorage.getItem('access_token');
-    
-    if (!token) {
-      alert('Please log in again.');
-      navigate('/login');
-      return;
-    }
+  // UPDATED Save report to backend - CHANGED NAVIGATION
+  const handleSaveReport = async () => {
+    try {
+      setIsSaving(true);
 
-    // Prepare visit data exactly as your backend expects
-    const visitData = {
-      patientId: patient._id,
-      patientName: patient.fullName,
-      doctor: {
-        doctorId: doctorData._id,
-        fullName: form.doctorName,
-        licenseNumber: form.licenseNumber,
-        specialization: form.specialization,
-        hospital: form.hospitalName,
-        district: doctorData.district
-      },
-      visitDate: form.dateOfVisit,
-      visitTime: form.timeOfVisit,
-      visitType: form.visitType,
-      soap: {
-        chiefComplaint: form.chiefComplaint,
-        historyOfPresentIllness: form.history,
-        painScale: `${form.painScale}/10`,
-        reviewOfSystems: form.reviewOfSystems
-      },
-      vitals: {
-        bloodPressure: form.bloodPressure,
-        heartRate: parseInt(form.heartRate) || 0,
-        temperature: form.temperature,
-        respiratoryRate: parseInt(form.respiratoryRate) || 0,
-        oxygenSaturation: parseInt(form.oxygenSaturation) || 0,
-        weight: form.weight
-      },
-      diagnosis: form.diagnosis,
-      treatmentPlan: form.treatment,
-      medications: prescriptions.map(med => ({
-        name: med.name,
-        instructions: med.instructions,
-        frequency: {
-          morning: med.morning,
-          afternoon: med.afternoon,
-          night: med.night
-        }
-      })),
-      documents: uploadedFiles.map(file => ({
-        fileId: file.id,
-        category: file.category,
-        fileName: file.name,
-        originalName: file.name,
-        fileSize: file.size,
-        mimeType: file.type,
-        url: `/files/${patient._id}_${file.id}_${file.name}`
-      }))
-    };
 
-    console.log('Sending visit data:', visitData); // Debug log
-
-    // Send as JSON request (no file upload for now)
-    const response = await axios.post('/visits', visitData, {
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
+      // Get token from sessionStorage
+      const token = sessionStorage.getItem('access_token');
+      
+      if (!token) {
+        alert('Please log in again.');
+        navigate('/login');
+        return;
       }
-    });
 
-    console.log("Visit saved to backend:", response.data);
 
-    // Store in localStorage as backup
-    const existingReports = loadReportsFromStorage();
-    if (!existingReports[patient._id]) {
-      existingReports[patient._id] = [];
+      // Prepare visit data exactly as your backend expects
+      const visitData = {
+        patientId: patient._id,
+        patientName: patient.fullName,
+        doctor: {
+          doctorId: doctorData._id,
+          fullName: form.doctorName,
+          licenseNumber: form.licenseNumber,
+          specialization: form.specialization,
+          hospital: form.hospitalName,
+          district: doctorData.district
+        },
+        visitDate: form.dateOfVisit,
+        visitTime: form.timeOfVisit,
+        visitType: form.visitType,
+        soap: {
+          chiefComplaint: form.chiefComplaint,
+          historyOfPresentIllness: form.history,
+          painScale: `${form.painScale}/10`,
+          reviewOfSystems: form.reviewOfSystems
+        },
+        vitals: {
+          bloodPressure: form.bloodPressure,
+          heartRate: parseInt(form.heartRate) || 0,
+          temperature: form.temperature,
+          respiratoryRate: parseInt(form.respiratoryRate) || 0,
+          oxygenSaturation: parseInt(form.oxygenSaturation) || 0,
+          weight: form.weight
+        },
+        diagnosis: form.diagnosis,
+        treatmentPlan: form.treatment,
+        medications: prescriptions.map(med => ({
+          name: med.name,
+          instructions: med.instructions,
+          frequency: {
+            morning: med.morning,
+            afternoon: med.afternoon,
+            night: med.night
+          }
+        })),
+        documents: uploadedFiles.map(file => ({
+          fileId: file.id,
+          category: file.category,
+          fileName: file.name,
+          originalName: file.name,
+          fileSize: file.size,
+          mimeType: file.type,
+          url: `/files/${patient._id}_${file.id}_${file.name}`
+        }))
+      };
+
+
+      console.log('Sending visit data:', visitData); // Debug log
+
+
+      // Send as JSON request (no file upload for now)
+      const response = await axios.post('/visits', visitData, {
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+
+      console.log("Visit saved to backend:", response.data);
+
+
+      // Store in localStorage as backup
+      const existingReports = loadReportsFromStorage();
+      if (!existingReports[patient._id]) {
+        existingReports[patient._id] = [];
+      }
+      existingReports[patient._id].push(response.data);
+      saveReportsToStorage(existingReports);
+
+
+      alert("Patient visit saved successfully!");
+      // CHANGED: Navigate to patient list instead of patient details
+      navigate('/doctor/patient-details');
+
+
+    } catch (error) {
+      console.error("Failed to save visit:", error);
+      
+      // Log the actual error response for debugging
+      if (error.response) {
+        console.error("Error response:", error.response);
+        console.error("Error data:", error.response.data);
+        console.error("Error status:", error.response.status);
+      }
+      
+      if (error.response?.status === 401) {
+        alert('Session expired. Please log in again.');
+        navigate('/login');
+        return;
+      }
+
+
+      if (error.response?.status === 400) {
+        alert(`Validation error: ${error.response?.data?.message || 'Invalid data format'}`);
+        return;
+      }
+      
+      // Store locally as fallback
+      const fallbackData = {
+        _id: `local_${Date.now()}`,
+        patientId: patient._id,
+        patientName: patient.fullName,
+        visitDate: form.dateOfVisit,
+        visitTime: form.timeOfVisit,
+        doctor: {
+          fullName: form.doctorName
+        },
+        soap: {
+          chiefComplaint: form.chiefComplaint
+        },
+        diagnosis: form.diagnosis,
+        createdAt: new Date().toISOString()
+      };
+
+
+      const existingReports = loadReportsFromStorage();
+      if (!existingReports[patient._id]) {
+        existingReports[patient._id] = [];
+      }
+      existingReports[patient._id].push(fallbackData);
+      saveReportsToStorage(existingReports);
+
+
+      alert("Failed to save to server. Visit saved locally.");
+      // CHANGED: Navigate to patient list instead of patient details
+      navigate('/doctor/patient-details');
+    } finally {
+      setIsSaving(false);
     }
-    existingReports[patient._id].push(response.data);
-    saveReportsToStorage(existingReports);
+  };
 
-    alert("Patient visit saved successfully!");
-    navigate('/doctor/view-details', { state: { patient } });
-
-  } catch (error) {
-    console.error("Failed to save visit:", error);
-    
-    // Log the actual error response for debugging
-    if (error.response) {
-      console.error("Error response:", error.response);
-      console.error("Error data:", error.response.data);
-      console.error("Error status:", error.response.status);
-    }
-    
-    if (error.response?.status === 401) {
-      alert('Session expired. Please log in again.');
-      navigate('/login');
-      return;
-    }
-
-    if (error.response?.status === 400) {
-      alert(`Validation error: ${error.response?.data?.message || 'Invalid data format'}`);
-      return;
-    }
-    
-    // Store locally as fallback
-    const fallbackData = {
-      _id: `local_${Date.now()}`,
-      patientId: patient._id,
-      patientName: patient.fullName,
-      visitDate: form.dateOfVisit,
-      visitTime: form.timeOfVisit,
-      doctor: {
-        fullName: form.doctorName
-      },
-      soap: {
-        chiefComplaint: form.chiefComplaint
-      },
-      diagnosis: form.diagnosis,
-      createdAt: new Date().toISOString()
-    };
-
-    const existingReports = loadReportsFromStorage();
-    if (!existingReports[patient._id]) {
-      existingReports[patient._id] = [];
-    }
-    existingReports[patient._id].push(fallbackData);
-    saveReportsToStorage(existingReports);
-
-    alert("Failed to save to server. Visit saved locally.");
-    navigate('/doctor/view-details', { state: { patient } });
-  } finally {
-    setIsSaving(false);
-  }
-};
 
 
   const handleCancel = () => {
-    navigate('/doctor/view-details', { state: { patient } });
+    // CHANGED: Navigate to patient list instead of patient details
+    navigate('/doctor/patient-details');
   };
 
+
   if (!patient) return <div>Loading...</div>;
+
 
   // LOADING STATE FOR DOCTOR PROFILE
   if (doctorLoading) {
@@ -613,6 +668,7 @@ const handleSaveReport = async () => {
     );
   }
 
+
   return (
     <div className="min-h-screen bg-[#F5F5F5] py-8 px-4">
       <div className="max-w-4xl mx-auto">
@@ -623,9 +679,10 @@ const handleSaveReport = async () => {
             className="flex items-center gap-2 text-[#1E88E5] hover:text-[#1565C0] font-semibold"
           >
             <svg width="20" height="20" fill="none"><path d="M19 12H5M12 19l-7-7 7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>
-            Back to Patient Details
+            Back to Patient List
           </button>
         </div>
+
 
         <div className="bg-white rounded-xl shadow-lg p-6">
           <div className="border-b border-gray-200 pb-4 mb-6">
@@ -724,6 +781,7 @@ const handleSaveReport = async () => {
             </div>
           </div>
 
+
           {/* SOAP Assessment */}
           <div className="mb-6">
             <div className="text-[#1E88E5] font-semibold text-lg mb-4">SOAP Assessment</div>
@@ -772,8 +830,10 @@ const handleSaveReport = async () => {
             </div>
           </div>
 
+
           {/* Prescriptions */}
           <PrescriptionManager prescriptions={prescriptions} setPrescriptions={setPrescriptions} />
+
 
           {/* FILE UPLOAD SECTION - Keep existing UI but will be handled in save */}
           <div className="mt-6 border-t pt-6">
@@ -787,6 +847,7 @@ const handleSaveReport = async () => {
               </svg>
               Upload Medical Documents
             </div>
+
 
             <div className="mb-4">
               <label className="block text-sm text-[#666] mb-2">Document Category</label>
@@ -807,6 +868,7 @@ const handleSaveReport = async () => {
                 ))}
               </div>
             </div>
+
 
             <div 
               className={`border-2 border-dashed rounded-xl p-8 text-center transition-all ${
@@ -841,6 +903,7 @@ const handleSaveReport = async () => {
                 Selected category: <span className="font-semibold text-[#1E88E5]">{selectedCategory}</span>
               </p>
             </div>
+
 
             {uploadedFiles.length > 0 && (
               <div className="mt-6">
@@ -910,6 +973,7 @@ const handleSaveReport = async () => {
               </div>
             )}
 
+
             {previewFile && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75">
                 <div className="bg-white rounded-xl max-w-4xl max-h-[90vh] w-full m-4 flex flex-col">
@@ -936,6 +1000,7 @@ const handleSaveReport = async () => {
               </div>
             )}
           </div>
+
 
           {/* Action Buttons */}
           <div className="flex justify-end gap-3 mt-6 pt-4 border-t">
