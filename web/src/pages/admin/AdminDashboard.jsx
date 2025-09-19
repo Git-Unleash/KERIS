@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-// SVG Icons for the dashboard
+// SVG Icons for the dashboard content only
 const DashboardIcon = ({ className }) => (
   <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none">
     <rect x="3" y="3" width="7" height="7" rx="1" stroke="currentColor" strokeWidth="2"/>
@@ -37,24 +37,7 @@ const ReportsIcon = ({ className }) => (
   </svg>
 );
 
-const LogoutIcon = ({ className }) => (
-  <svg className={className} width="24" height="24" viewBox="0 0 24 24" fill="none">
-    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" stroke="currentColor" strokeWidth="2"/>
-    <polyline points="16,17 21,12 16,7" stroke="currentColor" strokeWidth="2"/>
-    <line x1="21" y1="12" x2="9" y2="12" stroke="currentColor" strokeWidth="2"/>
-  </svg>
-);
-
-const HeartIcon = ({ className }) => (
-  <svg className={className} width="32" height="32" viewBox="0 0 32 32" fill="none">
-    <path
-      d="M16 27.2s-7.6-6.16-10.56-9.68C2.48 15.28 1.6 13.36 1.6 11.28 1.6 7.28 4.88 4 8.88 4c2.08 0 4.08.96 5.36 2.56C15.92 4.96 17.92 4 20 4c4 0 7.28 3.28 7.28 7.28 0 2.08-.88 4-3.84 6.24C20.6 21.04 16 27.2 16 27.2z"
-      fill="currentColor"
-    />
-  </svg>
-);
-
-// New Icons for Doctor Management
+// Modal Icons
 const PlusIcon = ({ className }) => (
   <svg className={className} width="20" height="20" viewBox="0 0 20 20" fill="none">
     <path d="M10 4V16M4 10H16" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
@@ -75,17 +58,238 @@ const CloseIcon = ({ className }) => (
 
 // Color constants
 const TRUST_BLUE = '#1E88E5';
-const TRUST_BLUE_DARK = '#1565C0';
-const WHITE = '#FFFFFF';
-const LIGHT_GRAY_BG = '#F8FAFC';
-const DARK_GRAY = '#1F2937';
-const MEDIUM_GRAY = '#6B7280';
 const SUCCESS_GREEN = '#10B981';
 const WARNING_ORANGE = '#F59E0B';
 const ERROR_RED = '#EF4444';
 
+// FIXED: Create Doctor Modal Component - Moved outside to prevent re-creation
+const CreateDoctorModal = React.memo(({ 
+  showCreateModal, 
+  createDoctorForm, 
+  setCreateDoctorForm, 
+  onClose, 
+  onSubmit, 
+  submitLoading 
+}) => {
+  const [formErrors, setFormErrors] = useState({});
+  const [touched, setTouched] = useState({});
+
+  // Reset errors when modal opens
+  useEffect(() => {
+    if (showCreateModal) {
+      setFormErrors({});
+      setTouched({});
+    }
+  }, [showCreateModal]);
+
+  const validateForm = () => {
+    const errors = {};
+    if (!createDoctorForm.email) errors.email = 'Email is required';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(createDoctorForm.email)) {
+      errors.email = 'Please enter a valid email address';
+    }
+    if (!createDoctorForm.password) errors.password = 'Password is required';
+    else if (createDoctorForm.password.length < 6) {
+      errors.password = 'Password must be at least 6 characters';
+    }
+    if (!createDoctorForm.district) errors.district = 'District is required';
+    return errors;
+  };
+
+  const handleInputChange = (field, value) => {
+    setCreateDoctorForm(prev => ({...prev, [field]: value}));
+    
+    if (formErrors[field]) {
+      setFormErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[field];
+        return newErrors;
+      });
+    }
+  };
+
+  const handleInputBlur = (field) => {
+    setTouched(prev => ({...prev, [field]: true}));
+    
+    const errors = validateForm();
+    if (errors[field]) {
+      setFormErrors(prev => ({...prev, [field]: errors[field]}));
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    setTouched({ email: true, password: true, district: true });
+    const errors = validateForm();
+    setFormErrors(errors);
+
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
+
+    await onSubmit();
+  };
+
+  if (!showCreateModal) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+        <div className="flex justify-between items-center mb-4">
+          <h3 className="text-lg font-semibold text-gray-900">Create New Doctor</h3>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600" type="button">
+            <CloseIcon className="w-5 h-5" />
+          </button>
+        </div>
+        
+        <form onSubmit={handleSubmit}>
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+            <input
+              type="email"
+              value={createDoctorForm.email}
+              onChange={(e) => handleInputChange('email', e.target.value)}
+              onBlur={() => handleInputBlur('email')}
+              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                formErrors.email && touched.email ? 'border-red-500' : 'border-gray-300'
+              }`}
+              placeholder="Enter doctor's email"
+              autoComplete="new-username"
+              spellCheck={false}
+            />
+            {formErrors.email && touched.email && (
+              <p className="text-red-500 text-xs mt-1">{formErrors.email}</p>
+            )}
+          </div>
+
+          <div className="mb-4">
+            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+            <input
+              type="password"
+              value={createDoctorForm.password}
+              onChange={(e) => handleInputChange('password', e.target.value)}
+              onBlur={() => handleInputBlur('password')}
+              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                formErrors.password && touched.password ? 'border-red-500' : 'border-gray-300'
+              }`}
+              placeholder="Enter password (min 6 characters)"
+              autoComplete="new-password"
+            />
+            {formErrors.password && touched.password && (
+              <p className="text-red-500 text-xs mt-1">{formErrors.password}</p>
+            )}
+          </div>
+
+          <div className="mb-6">
+            <label className="block text-sm font-medium text-gray-700 mb-1">District</label>
+            <select
+              value={createDoctorForm.district}
+              onChange={(e) => handleInputChange('district', e.target.value)}
+              onBlur={() => handleInputBlur('district')}
+              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                formErrors.district && touched.district ? 'border-red-500' : 'border-gray-300'
+              }`}
+            >
+              <option value="">Select District</option>
+              <option value="Kollam">Kollam</option>
+              <option value="Thiruvananthapuram">Thiruvananthapuram</option>
+              <option value="Pathanamthitta">Pathanamthitta</option>
+              <option value="Alappuzha">Alappuzha</option>
+              <option value="Kottayam">Kottayam</option>
+              <option value="Idukki">Idukki</option>
+              <option value="Ernakulam">Ernakulam</option>
+              <option value="Thrissur">Thrissur</option>
+              <option value="Palakkad">Palakkad</option>
+              <option value="Malappuram">Malappuram</option>
+              <option value="Kozhikode">Kozhikode</option>
+              <option value="Wayanad">Wayanad</option>
+              <option value="Kannur">Kannur</option>
+              <option value="Kasaragod">Kasaragod</option>
+            </select>
+            {formErrors.district && touched.district && (
+              <p className="text-red-500 text-xs mt-1">{formErrors.district}</p>
+            )}
+          </div>
+
+          <div className="flex justify-end space-x-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50"
+              disabled={submitLoading}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submitLoading}
+              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 flex items-center"
+            >
+              {submitLoading && (
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+              )}
+              {submitLoading ? 'Creating...' : 'Create Doctor'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+});
+
+// Delete Modal Component
+const DeleteConfirmModal = React.memo(({ 
+  showDeleteModal, 
+  selectedDoctor, 
+  onClose, 
+  onConfirm, 
+  submitLoading 
+}) => {
+  if (!showDeleteModal) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+        <div className="flex justify-between items-center mb-4">
+          <h3 className="text-lg font-semibold text-gray-900">Delete Doctor</h3>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600" type="button">
+            <CloseIcon className="w-5 h-5" />
+          </button>
+        </div>
+        
+        <p className="text-gray-600 mb-6">
+          Are you sure you want to delete <strong>{selectedDoctor?.email}</strong>? 
+          This action cannot be undone.
+        </p>
+
+        <div className="flex justify-end space-x-3">
+          <button
+            onClick={onClose}
+            className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50"
+            disabled={submitLoading}
+            type="button"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={onConfirm}
+            disabled={submitLoading}
+            className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 disabled:opacity-50 flex items-center"
+            type="button"
+          >
+            {submitLoading && (
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+            )}
+            {submitLoading ? 'Deleting...' : 'Delete'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+});
+
 export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState('dashboard');
   const [loading, setLoading] = useState(true);
   const [dashboardData, setDashboardData] = useState({
     totalDoctors: 0,
@@ -105,13 +309,11 @@ export default function AdminDashboard() {
     password: '',
     district: ''
   });
-  const [formErrors, setFormErrors] = useState({});
   const [submitLoading, setSubmitLoading] = useState(false);
   
   const navigate = useNavigate();
 
   // Get user info from sessionStorage
-  const userEmail = sessionStorage.getItem('user_email');
   const userRole = sessionStorage.getItem('user_role');
   const accessToken = sessionStorage.getItem('access_token');
 
@@ -166,15 +368,44 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleLogout = () => {
-    sessionStorage.removeItem('access_token');
-    sessionStorage.removeItem('user_email');
-    sessionStorage.removeItem('user_role');
-    sessionStorage.removeItem('user_district');
-    navigate('/');
+  // Modal handlers
+  const handleCreateModalClose = () => {
+    setShowCreateModal(false);
+    setCreateDoctorForm({ email: '', password: '', district: '' });
   };
 
-  // Delete Doctor Functions
+  const handleCreateSubmit = async () => {
+    setSubmitLoading(true);
+
+    try {
+      const response = await fetch('http://localhost:3000/doctors/create', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(createDoctorForm)
+      });
+
+      if (response.ok) {
+        const newDoctor = await response.json();
+        setDoctors(prev => [...prev, newDoctor]);
+        setDashboardData(prev => ({ ...prev, totalDoctors: prev.totalDoctors + 1 }));
+        
+        handleCreateModalClose();
+        alert('Doctor created successfully!');
+      } else {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Failed to create doctor');
+      }
+    } catch (error) {
+      console.error('Error creating doctor:', error);
+      alert(error.message || 'Failed to create doctor. Please try again.');
+    } finally {
+      setSubmitLoading(false);
+    }
+  };
+
   const handleDeleteDoctor = async () => {
     if (!selectedDoctor) return;
     
@@ -189,7 +420,7 @@ export default function AdminDashboard() {
       });
 
       if (response.ok) {
-        setDoctors(doctors.filter(doctor => doctor._id !== selectedDoctor._id));
+        setDoctors(prev => prev.filter(doctor => doctor._id !== selectedDoctor._id));
         setDashboardData(prev => ({ ...prev, totalDoctors: prev.totalDoctors - 1 }));
         setShowDeleteModal(false);
         setSelectedDoctor(null);
@@ -205,250 +436,6 @@ export default function AdminDashboard() {
       setSubmitLoading(false);
     }
   };
-
-  // Create Doctor Modal Component
-  const CreateDoctorModal = () => {
-    const [touched, setTouched] = useState({});
-
-    const validateForm = () => {
-      const errors = {};
-      if (!createDoctorForm.email) errors.email = 'Email is required';
-      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(createDoctorForm.email)) {
-        errors.email = 'Please enter a valid email address';
-      }
-      if (!createDoctorForm.password) errors.password = 'Password is required';
-      else if (createDoctorForm.password.length < 6) {
-        errors.password = 'Password must be at least 6 characters';
-      }
-      if (!createDoctorForm.district) errors.district = 'District is required';
-      return errors;
-    };
-
-    const handleInputChange = (field, value) => {
-      setCreateDoctorForm({...createDoctorForm, [field]: value});
-      
-      // Clear error for this field when user starts typing
-      if (formErrors[field]) {
-        const newErrors = {...formErrors};
-        delete newErrors[field];
-        setFormErrors(newErrors);
-      }
-    };
-
-    const handleInputBlur = (field) => {
-      setTouched({...touched, [field]: true});
-      
-      // Validate only this field on blur
-      const errors = validateForm();
-      if (errors[field] && touched[field]) {
-        setFormErrors({...formErrors, [field]: errors[field]});
-      }
-    };
-
-    const handleCreateSubmit = async (e) => {
-      e.preventDefault();
-      
-      // Mark all fields as touched
-      setTouched({ email: true, password: true, district: true });
-      
-      // Validate entire form
-      const errors = validateForm();
-      setFormErrors(errors);
-
-      if (Object.keys(errors).length > 0) {
-        return;
-      }
-
-      setSubmitLoading(true);
-
-      try {
-        const response = await fetch('http://localhost:3000/doctors/create', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${accessToken}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(createDoctorForm)
-        });
-
-        if (response.ok) {
-          const newDoctor = await response.json();
-          setDoctors([...doctors, newDoctor]);
-          setDashboardData(prev => ({ ...prev, totalDoctors: prev.totalDoctors + 1 }));
-          
-          // Reset form and close modal
-          handleModalClose();
-          alert('Doctor created successfully!');
-        } else {
-          const errorData = await response.json().catch(() => ({}));
-          throw new Error(errorData.message || 'Failed to create doctor');
-        }
-      } catch (error) {
-        console.error('Error creating doctor:', error);
-        alert(error.message || 'Failed to create doctor. Please try again.');
-      } finally {
-        setSubmitLoading(false);
-      }
-    };
-
-    const handleModalClose = () => {
-      setShowCreateModal(false);
-      setCreateDoctorForm({ email: '', password: '', district: '' });
-      setFormErrors({});
-      setTouched({});
-    };
-
-    return (
-      <div className={`fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 ${showCreateModal ? 'block' : 'hidden'}`}>
-        <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-semibold text-gray-900">Create New Doctor</h3>
-            <button
-              onClick={handleModalClose}
-              className="text-gray-400 hover:text-gray-600"
-            >
-              <CloseIcon className="w-5 h-5" />
-            </button>
-          </div>
-          
-          <form onSubmit={handleCreateSubmit}>
-            <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Email Address
-              </label>
-              <input
-                type="email"
-                value={createDoctorForm.email}
-                onChange={(e) => handleInputChange('email', e.target.value)}
-                onBlur={() => handleInputBlur('email')}
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                  formErrors.email ? 'border-red-500' : 'border-gray-300'
-                }`}
-                placeholder="Enter doctor's email"
-              />
-              {formErrors.email && touched.email && (
-                <p className="text-red-500 text-xs mt-1">{formErrors.email}</p>
-              )}
-            </div>
-
-            <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Password
-              </label>
-              <input
-                type="password"
-                value={createDoctorForm.password}
-                onChange={(e) => handleInputChange('password', e.target.value)}
-                onBlur={() => handleInputBlur('password')}
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                  formErrors.password ? 'border-red-500' : 'border-gray-300'
-                }`}
-                placeholder="Enter password (min 6 characters)"
-              />
-              {formErrors.password && touched.password && (
-                <p className="text-red-500 text-xs mt-1">{formErrors.password}</p>
-              )}
-            </div>
-
-            <div className="mb-6">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                District
-              </label>
-              <select
-                value={createDoctorForm.district}
-                onChange={(e) => handleInputChange('district', e.target.value)}
-                onBlur={() => handleInputBlur('district')}
-                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                  formErrors.district ? 'border-red-500' : 'border-gray-300'
-                }`}
-              >
-                <option value="">Select District</option>
-                <option value="Kollam">Kollam</option>
-                <option value="Thiruvananthapuram">Thiruvananthapuram</option>
-                <option value="Pathanamthitta">Pathanamthitta</option>
-                <option value="Alappuzha">Alappuzha</option>
-                <option value="Kottayam">Kottayam</option>
-                <option value="Idukki">Idukki</option>
-                <option value="Ernakulam">Ernakulam</option>
-                <option value="Thrissur">Thrissur</option>
-                <option value="Palakkad">Palakkad</option>
-                <option value="Malappuram">Malappuram</option>
-                <option value="Kozhikode">Kozhikode</option>
-                <option value="Wayanad">Wayanad</option>
-                <option value="Kannur">Kannur</option>
-                <option value="Kasaragod">Kasaragod</option>
-              </select>
-              {formErrors.district && touched.district && (
-                <p className="text-red-500 text-xs mt-1">{formErrors.district}</p>
-              )}
-            </div>
-
-            <div className="flex justify-end space-x-3">
-              <button
-                type="button"
-                onClick={handleModalClose}
-                className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50"
-                disabled={submitLoading}
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={submitLoading}
-                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 flex items-center"
-              >
-                {submitLoading ? (
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                ) : null}
-                {submitLoading ? 'Creating...' : 'Create Doctor'}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    );
-  };
-
-  const DeleteConfirmModal = () => (
-    <div className={`fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 ${showDeleteModal ? 'block' : 'hidden'}`}>
-      <div className="bg-white rounded-lg p-6 w-full max-w-md mx-4">
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="text-lg font-semibold text-gray-900">Delete Doctor</h3>
-          <button
-            onClick={() => setShowDeleteModal(false)}
-            className="text-gray-400 hover:text-gray-600"
-          >
-            <CloseIcon className="w-5 h-5" />
-          </button>
-        </div>
-        
-        <p className="text-gray-600 mb-6">
-          Are you sure you want to delete <strong>{selectedDoctor?.email}</strong>? 
-          This action cannot be undone.
-        </p>
-
-        <div className="flex justify-end space-x-3">
-          <button
-            onClick={() => setShowDeleteModal(false)}
-            className="px-4 py-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-50"
-            disabled={submitLoading}
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleDeleteDoctor}
-            disabled={submitLoading}
-            className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 disabled:opacity-50 flex items-center"
-          >
-            {submitLoading ? (
-              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-            ) : null}
-            {submitLoading ? 'Deleting...' : 'Delete'}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
 
   const StatCard = ({ title, value, color, icon: Icon, change }) => (
     <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow">
@@ -480,6 +467,7 @@ export default function AdminDashboard() {
           <button
             onClick={() => setShowCreateModal(true)}
             className="flex items-center px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm"
+            type="button"
           >
             <PlusIcon className="w-4 h-4 mr-2" />
             Add Doctor
@@ -541,6 +529,7 @@ export default function AdminDashboard() {
                       }}
                       className="text-red-600 hover:text-red-800 p-1"
                       title="Delete doctor"
+                      type="button"
                     >
                       <TrashIcon className="w-4 h-4" />
                     </button>
@@ -552,7 +541,7 @@ export default function AdminDashboard() {
         </table>
         {users.length > 5 && (
           <div className="px-6 py-3 bg-gray-50 text-center">
-            <button className="text-sm text-blue-600 hover:text-blue-800 font-medium">
+            <button className="text-sm text-blue-600 hover:text-blue-800 font-medium" type="button">
               View all {users.length} {type}
             </button>
           </div>
@@ -563,7 +552,7 @@ export default function AdminDashboard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">Loading dashboard...</p>
@@ -573,113 +562,94 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      {/* Top Navigation */}
-      <nav className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            {/* Logo */}
-            <div className="flex items-center">
-              <HeartIcon className="h-8 w-8 text-blue-600 mr-3" />
-              <div>
-                <h1 className="text-xl font-bold text-blue-600">KERIS</h1>
-                <p className="text-xs text-gray-500 -mt-1">Admin Dashboard</p>
-              </div>
-            </div>
-            
-            {/* User Info & Logout */}
-            <div className="flex items-center space-x-4">
-              <div className="text-right">
-                <p className="text-sm font-medium text-gray-900">{userEmail}</p>
-                <p className="text-xs text-gray-500 capitalize">{userRole} Panel</p>
-              </div>
-              <button
-                onClick={handleLogout}
-                className="flex items-center px-3 py-2 text-sm text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors"
-              >
-                <LogoutIcon className="w-4 h-4 mr-2" />
-                Logout
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
+    <div className="p-6">
+      {/* Welcome Section */}
+      <div className="mb-8">
+        <h2 className="text-2xl font-bold text-gray-900">Welcome back, Admin!</h2>
+        <p className="text-gray-600 mt-1">Here's what's happening with your healthcare system today.</p>
+      </div>
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Welcome Section */}
-        <div className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900">Welcome back, Admin!</h2>
-          <p className="text-gray-600 mt-1">Here's what's happening with your healthcare system today.</p>
-        </div>
+      {/* Stats Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <StatCard
+          title="Total Doctors"
+          value={dashboardData.totalDoctors}
+          color={TRUST_BLUE}
+          icon={DoctorsIcon}
+          change={{ positive: true, value: "+12%" }}
+        />
+        <StatCard
+          title="Total Patients"
+          value={dashboardData.totalPatients.toLocaleString()}
+          color={SUCCESS_GREEN}
+          icon={UsersIcon}
+          change={{ positive: true, value: "+8%" }}
+        />
+        <StatCard
+          title="Appointments Today"
+          value={dashboardData.totalAppointments}
+          color={WARNING_ORANGE}
+          icon={ReportsIcon}
+          change={{ positive: false, value: "-2%" }}
+        />
+        <StatCard
+          title="Active Districts"
+          value={dashboardData.totalDistricts}
+          color={ERROR_RED}
+          icon={DashboardIcon}
+          change={{ positive: true, value: "+1" }}
+        />
+      </div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <StatCard
-            title="Total Doctors"
-            value={dashboardData.totalDoctors}
-            color={TRUST_BLUE}
-            icon={DoctorsIcon}
-            change={{ positive: true, value: "+12%" }}
-          />
-          <StatCard
-            title="Total Patients"
-            value={dashboardData.totalPatients.toLocaleString()}
-            color={SUCCESS_GREEN}
-            icon={UsersIcon}
-            change={{ positive: true, value: "+8%" }}
-          />
-          <StatCard
-            title="Appointments Today"
-            value={dashboardData.totalAppointments}
-            color={WARNING_ORANGE}
-            icon={ReportsIcon}
-            change={{ positive: false, value: "-2%" }}
-          />
-          <StatCard
-            title="Active Districts"
-            value={dashboardData.totalDistricts}
-            color={ERROR_RED}
-            icon={DashboardIcon}
-            change={{ positive: true, value: "+1" }}
-          />
-        </div>
+      {/* Tables Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <UserTable title="Doctor Management" users={doctors} type="doctors" />
+        <UserTable title="System Administrators" users={admins} type="administrators" />
+      </div>
 
-        {/* Tables Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <UserTable title="Doctor Management" users={doctors} type="doctors" />
-          <UserTable title="System Administrators" users={admins} type="administrators" />
-        </div>
-
-        {/* Quick Actions */}
-        <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <button 
-              onClick={() => setShowCreateModal(true)}
-              className="p-4 border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-colors text-center"
-            >
-              <DoctorsIcon className="w-8 h-8 text-blue-600 mx-auto mb-2" />
-              <p className="font-medium text-gray-900">Add New Doctor</p>
-              <p className="text-sm text-gray-500">Register a new healthcare provider</p>
-            </button>
-            <button className="p-4 border border-gray-200 rounded-lg hover:border-green-300 hover:bg-green-50 transition-colors text-center">
-              <UsersIcon className="w-8 h-8 text-green-600 mx-auto mb-2" />
-              <p className="font-medium text-gray-900">Manage Patients</p>
-              <p className="text-sm text-gray-500">View and manage patient records</p>
-            </button>
-            <button className="p-4 border border-gray-200 rounded-lg hover:border-purple-300 hover:bg-purple-50 transition-colors text-center">
-              <ReportsIcon className="w-8 h-8 text-purple-600 mx-auto mb-2" />
-              <p className="font-medium text-gray-900">Generate Reports</p>
-              <p className="text-sm text-gray-500">Create system analytics reports</p>
-            </button>
-          </div>
+      {/* Quick Actions */}
+      <div className="mt-8 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <button 
+            onClick={() => setShowCreateModal(true)}
+            className="p-4 border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50 transition-colors text-center"
+            type="button"
+          >
+            <DoctorsIcon className="w-8 h-8 text-blue-600 mx-auto mb-2" />
+            <p className="font-medium text-gray-900">Add New Doctor</p>
+            <p className="text-sm text-gray-500">Register a new healthcare provider</p>
+          </button>
+          <button className="p-4 border border-gray-200 rounded-lg hover:border-green-300 hover:bg-green-50 transition-colors text-center" type="button">
+            <UsersIcon className="w-8 h-8 text-green-600 mx-auto mb-2" />
+            <p className="font-medium text-gray-900">Manage Patients</p>
+            <p className="text-sm text-gray-500">View and manage patient records</p>
+          </button>
+          <button className="p-4 border border-gray-200 rounded-lg hover:border-purple-300 hover:bg-purple-50 transition-colors text-center" type="button">
+            <ReportsIcon className="w-8 h-8 text-purple-600 mx-auto mb-2" />
+            <p className="font-medium text-gray-900">Generate Reports</p>
+            <p className="text-sm text-gray-500">Create system analytics reports</p>
+          </button>
         </div>
       </div>
 
       {/* Modals */}
-      <CreateDoctorModal />
-      <DeleteConfirmModal />
+      <CreateDoctorModal
+        showCreateModal={showCreateModal}
+        createDoctorForm={createDoctorForm}
+        setCreateDoctorForm={setCreateDoctorForm}
+        onClose={handleCreateModalClose}
+        onSubmit={handleCreateSubmit}
+        submitLoading={submitLoading}
+      />
+      
+      <DeleteConfirmModal
+        showDeleteModal={showDeleteModal}
+        selectedDoctor={selectedDoctor}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleDeleteDoctor}
+        submitLoading={submitLoading}
+      />
     </div>
   );
 }
