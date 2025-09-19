@@ -1,0 +1,38 @@
+{
+  "@@locale": "ml",
+  "appTitle": "[translate:മെഡിക്കൽ അസിസ്റ്റന്റ്]",
+  "@appTitle": {
+    "description": "Application title"
+  },
+  "chatTitle": "[translate:മെഡിക്കൽ അസിസ്റ്റന്റുമായി ചാറ്റ് ചെയ്യുക]",
+  "findHospitals": "[translate:അടുത്തുള്ള ആശുപത്രികൾ കണ്ടെത്തുക]",
+  "searchPlaceholder": "[translate:നിങ്ങളുടെ ലക്ഷണങ്ങൾ വിവരിക്കുക...]",
+  "sendMessage": "[translate:അയയ്ക്കുക]",
+  "loading": "[translate:ലോഡ് ചെയ്യുന്നു...]",
+  "error": "[translate:പിശക് സംഭവിച്ചു]",
+  "locationPermissionDenied": "[translate:ലൊക്കേഷൻ അനുമതി നിഷേധിച്ചു]",
+  "hospitalsFound": "[translate:ആശുപത്രികൾ കണ്ടെത്തി]: {count}",
+  "speechStopped": "[translate:സംസാര തിരിച്ചറിയൽ നിർത്തി]",
+  
+  "@hospitalsFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectLanguage": "[translate:ഭാഷ തിരഞ്ഞെടുക്കുക]",
+  "speaking": "[translate:സംസാരിക്കുന്നു...]",
+  "listening": "[translate:കേൾക്കുന്നു...]",
+  "doctor": "[translate:ഡോക്ടർ]",
+  "hospital": "[translate:ആശുപത്രി]",
+  "medicine": "[translate:മരുന്ന്]",
+  "treatment": "[translate:ചികിത്സ]",
+  "symptoms": "[translate:ലക്ഷണങ്ങൾ]",
+  "diagnosis": "[translate:രോഗനിർണയം]",
+  "emergency": "[translate:അടിയന്തിരാവസ്ഥ]",
+  "pain": "[translate:വേദന]",
+  "fever": "[translate:പനി]",
+  "headache": "[translate:തലവേദന]",
+  "cough": "[translate:ചുമ]"
+}

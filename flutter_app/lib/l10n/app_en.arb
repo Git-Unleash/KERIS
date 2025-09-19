@@ -1,0 +1,26 @@
+{
+  "@@locale": "en",
+  "appTitle": "Medical Assistant",
+  "@appTitle": {
+    "description": "Application title"
+  },
+  "chatTitle": "Chat with Medical Assistant",
+  "findHospitals": "Find Nearest Hospitals",
+  "searchPlaceholder": "Describe your symptoms...",
+  "sendMessage": "Send",
+  "loading": "Loading...",
+  "error": "Error occurred",
+  "locationPermissionDenied": "Location permission denied",
+  "speechStopped": "Speech recognition stopped",
+  "hospitalsFound": "Hospitals found: {count}",
+  "@hospitalsFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectLanguage": "Select Language",
+  "speaking": "Speaking...",
+  "listening": "Listening..."
+}

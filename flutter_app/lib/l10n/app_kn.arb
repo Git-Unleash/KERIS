@@ -1,0 +1,37 @@
+{
+  "@@locale": "kn",
+  "appTitle": "[translate:ವೈದ್ಯಕೀಯ ಸಹಾಯಕ]",
+  "@appTitle": {
+    "description": "Application title"
+  },
+  "chatTitle": "[translate:ವೈದ್ಯಕೀಯ ಸಹಾಯಕರೊಂದಿಗೆ ಚಾಟ್ ಮಾಡಿ]",
+  "findHospitals": "[translate:ಹತ್ತಿರದ ಆಸ್ಪತ್ರೆಗಳನ್ನು ಹುಡುಕಿ]",
+  "searchPlaceholder": "[translate:ನಿಮ್ಮ ಲಕ್ಷಣಗಳನ್ನು ವಿವರಿಸಿ...]",
+  "sendMessage": "[translate:ಕಳುಹಿಸು]",
+  "loading": "[translate:ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ...]",
+  "error": "[translate:ದೋಷ ಸಂಭವಿಸಿದೆ]",
+  "locationPermissionDenied": "[translate:ಸ್ಥಾನ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ]",
+  "hospitalsFound": "[translate:ಆಸ್ಪತ್ರೆಗಳು ಸಿಕ್ಕಿವೆ]: {count}",
+  "speechStopped": "[translate:ಮಾತು ಗುರುತಿಸುವಿಕೆ ನಿಲ್ಲಿಸಲಾಗಿದೆ]",
+  "@hospitalsFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectLanguage": "[translate:ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ]",
+  "speaking": "[translate:ಮಾತನಾಡುತ್ತಿದೆ...]",
+  "listening": "[translate:ಕೇಳುತ್ತಿದೆ...]",
+  "doctor": "[translate:ವೈದ್ಯ]",
+  "hospital": "[translate:ಆಸ್ಪತ್ರೆ]",
+  "medicine": "[translate:ಔಷಧ]",
+  "treatment": "[translate:ಚಿಕಿತ್ಸೆ]",
+  "symptoms": "[translate:ಲಕ್ಷಣಗಳು]",
+  "diagnosis": "[translate:ರೋಗ ನಿರ್ಣಯ]",
+  "emergency": "[translate:ತುರ್ತು ಪರಿಸ್ಥಿತಿ]",
+  "pain": "[translate:ನೋವು]",
+  "fever": "[translate:ಜ್ವರ]",
+  "headache": "[translate:ತಲೆನೋವು]",
+  "cough": "[translate:ಕೆಮ್ಮು]"
+}
