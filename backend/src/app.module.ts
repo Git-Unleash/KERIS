@@ -6,6 +6,13 @@ import { OtpModule } from './otp/otp.module';
 import { TtsModule } from './tts/tts.module';
 import { ChatbotModule } from './chatbot/chatbot.module'; // <-- 1. Imported the new module
 
+import { DevModule } from './dev/dev.module';
+import { AuthModule } from './auth/auth.module';
+import { AdminModule } from './admin/admin.module';
+import { DoctorModule } from './doctor/doctor.module';
+import { PatientModule } from './patient/patient.module';  // 👈 import Patient
+import { HeatmapModule } from './heatmap/heatmap.module';  // 👈 import Patient
+import { VisitModule } from './history/visit.module';
 
 @Module({
   imports: [
@@ -14,6 +21,13 @@ import { ChatbotModule } from './chatbot/chatbot.module'; // <-- 1. Imported the
     ChatbotModule,
     TtsModule,
   
+    DevModule,
+    AuthModule,
+    AdminModule,
+    DoctorModule,
+    PatientModule,
+    HeatmapModule,
+    VisitModule,   // 👈 add here
   ],
   controllers: [AppController],
   providers: [AppService],
