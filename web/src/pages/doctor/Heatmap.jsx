@@ -281,7 +281,7 @@ export default function Heatmap() {
       className="min-h-screen bg-[#F5F5F5] py-8 px-4"
       style={{ 
         marginLeft: '11px', // Space for sidebar
-        marginTop: '80px',   // Space for navbar
+        marginTop: '0px',   // Space for navbar
         position: 'relative',
         zIndex: 1
       }}
