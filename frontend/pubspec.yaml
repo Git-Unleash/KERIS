@@ -16,7 +16,6 @@ dependencies:
   flutter:
     sdk: flutter
   
-  
   # For internationalization and localization support
   flutter_localizations:
     sdk: flutter
@@ -27,8 +26,8 @@ dependencies:
   # For opening Google Maps navigation
   url_launcher: ^6.2.6
   
-  # For getting current location (latitude/longitude)  
-  geolocator: ^12.0.0
+  # For getting current location (latitude/longitude) - DOWNGRADED for compatibility
+  geolocator: ^10.1.0
   
   # Material Design icons
   cupertino_icons: ^1.0.8
@@ -38,15 +37,19 @@ dependencies:
   
   # For state management and localization
   provider: ^6.1.1
-
   
-  
-  # ✅ NEW: For HTTP requests (Aadhaar verification, signup, API calls)
+  # For HTTP requests (Aadhaar verification, signup, API calls)
   http: ^1.1.0
-  camera: ^0.11.2
-  image_picker: ^1.2.0
-  geocoding: ^4.0.0
-  permission_handler: ^12.0.1
+  
+  # CAMERA & IMAGE PICKER - DOWNGRADED for compatibility
+  camera: ^0.10.5+9
+  image_picker: ^1.0.7
+  
+  # GEOCODING - DOWNGRADED for compatibility
+  geocoding: ^3.0.0
+  
+  # PERMISSION HANDLER - DOWNGRADED for compatibility
+  permission_handler: ^11.3.1
 
 # Development dependencies
 dev_dependencies:
@@ -72,8 +75,8 @@ flutter:
     # Translation JSON files directory
     - assets/i18n/
     
-    # Specific hospital background image
-    - assets/images/Rajagiri_Hospital_Kerala.jpg
+    # REMOVED problematic image reference until file exists
+    # - assets/images/Rajagiri_Hospital_Kerala.jpg
   
   # Fonts (uncomment and configure if custom fonts are needed)
   # fonts:

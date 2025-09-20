@@ -1,0 +1,37 @@
+{
+  "@@locale": "te",
+  "appTitle": "[translate:వైద్య సహాయకుడు]",
+  "@appTitle": {
+    "description": "Application title"
+  },
+  "chatTitle": "[translate:వైద్య సహాయకుడితో చాట్ చేయండి]",
+  "findHospitals": "[translate:సమీపంలోని ఆసుపత్రులను కనుగొనండి]",
+  "searchPlaceholder": "[translate:మీ లక్షణాలను వర్ణించండి...]",
+  "sendMessage": "[translate:పంపు]",
+  "loading": "[translate:లోడ్ చేస్తోంది...]",
+  "error": "[translate:లోపం సంభవించింది]",
+  "locationPermissionDenied": "[translate:స్థాన అనుమతి తిరస్కరించబడింది]",
+  "hospitalsFound": "[translate:ఆసుపత్రులు దొరికాయి]: {count}",
+  "speechStopped": "[translate:వాక్ గుర్తింపు ఆపబడింది]",
+  "@hospitalsFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "selectLanguage": "[translate:భాషను ఎంచుకోండి]",
+  "speaking": "[translate:మాట్లాడుతోంది...]",
+  "listening": "[translate:వింటోంది...]",
+  "doctor": "[translate:వైద్యుడు]",
+  "hospital": "[translate:ఆసుపత్రి]",
+  "medicine": "[translate:మందు]",
+  "treatment": "[translate:చికిత్స]",
+  "symptoms": "[translate:లక్షణాలు]",
+  "diagnosis": "[translate:రోగ నిర్ధారణ]",
+  "emergency": "[translate:అత్యవసర పరిస్థితి]",
+  "pain": "[translate:నొప్పి]",
+  "fever": "[translate:జ్వరం]",
+  "headache": "[translate:తలనొప్పి]",
+  "cough": "[translate:దగ్గు]"
+}
