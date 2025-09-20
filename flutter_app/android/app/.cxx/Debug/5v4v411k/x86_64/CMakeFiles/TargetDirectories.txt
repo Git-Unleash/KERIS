@@ -1,0 +1,2 @@
+C:/Users/prana/Projects/KERIS/flutter_app/android/app/.cxx/Debug/5v4v411k/x86_64/CMakeFiles/edit_cache.dir
+C:/Users/prana/Projects/KERIS/flutter_app/android/app/.cxx/Debug/5v4v411k/x86_64/CMakeFiles/rebuild_cache.dir
