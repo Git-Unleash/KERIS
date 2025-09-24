@@ -1,13 +1,15 @@
 const express = require('express');
 const { execSync } = require('child_process');
 const path = require('path');
+const fabricRoot = '/home/pranaav/programming/trial/KERIS/blockchain/fabric-samples';
+const testNetworkPath = path.join(fabricRoot, 'test-network');
+const fabricBinPath = path.join(fabricRoot, 'bin');
+const peerBinary = path.join(fabricBinPath, 'peer');
+
 
 const app = express();
 app.use(express.json());
 app.use(express.static('public'));
-
-// Base paths
-const testNetworkPath = '/home/pranaav/programming/trial/KERIS/blockchain/fabric-samples/test-network';
 
 // Environment for peer commands
 const peerEnv = {

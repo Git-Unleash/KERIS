@@ -16,6 +16,18 @@ NC='\033[0m' # No Color
 KERIS_ROOT="/home/pranaav/programming/trial/KERIS"
 TEST_NETWORK_PATH="${KERIS_ROOT}/blockchain/fabric-samples/test-network"
 APP_PATH="${KERIS_ROOT}/blockchain/keris-healthcare-app"
+# Add right after the Paths block
+FABRIC_BIN="${KERIS_ROOT}/blockchain/fabric-samples/bin"
+export PATH="${FABRIC_BIN}:$PATH"
+export FABRIC_CFG_PATH="${KERIS_ROOT}/blockchain/fabric-samples/config"
+
+# Optional: verify binaries exist
+if [ ! -x "${FABRIC_BIN}/peer" ]; then
+  echo -e "${RED}❌ Fabric peer binary not found at ${FABRIC_BIN}/peer${NC}"
+  echo -e "${YELLOW}Run:${NC}  cd ${KERIS_ROOT}/blockchain/fabric-samples && curl -sSL https://bit.ly/2ysbOFE | bash -s -- 2.5.4 1.5.5"
+  exit 1
+fi
+
 
 # Functions
 print_header() {
@@ -106,6 +118,23 @@ start_network() {
     export CORE_PEER_TLS_ROOTCERT_FILE="$TEST_NETWORK_PATH/organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt"
     export CORE_PEER_MSPCONFIGPATH="$TEST_NETWORK_PATH/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp"
     export CORE_PEER_ADDRESS=localhost:7051
+
+
+    # Initialize ledger (replace `peer` with absolute path)
+if "${FABRIC_BIN}/peer" chaincode invoke -o localhost:7050 --ordererTLSHostnameOverride orderer.example.com --tls \
+  --cafile "${TEST_NETWORK_PATH}/organizations/ordererOrganizations/example.com/orderers/orderer.example.com/msp/tlscacerts/tlsca.example.com-cert.pem" \
+  -C healthchannel -n healthcare \
+  --peerAddresses localhost:7051 --tlsRootCertFiles "${TEST_NETWORK_PATH}/organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt" \
+  --peerAddresses localhost:9051 --tlsRootCertFiles "${TEST_NETWORK_PATH}/organizations/peerOrganizations/org2.example.com/peers/peer0.org2.example.com/tls/ca.crt" \
+  -c '{"function":"InitLedger","Args":[]}' > /dev/null 2>&1; then
+  print_success "Healthcare ledger initialized with sample data"
+else
+  print_warning "Ledger initialization may have failed (this is OK if already initialized)"
+fi
+
+# Start the application with PATH prefixed so 'peer' is resolvable if code uses it
+PATH="${FABRIC_BIN}:$PATH" node working-keris-app.js
+
     
     if peer chaincode invoke -o localhost:7050 --ordererTLSHostnameOverride orderer.example.com --tls --cafile "${TEST_NETWORK_PATH}/organizations/ordererOrganizations/example.com/orderers/orderer.example.com/msp/tlscacerts/tlsca.example.com-cert.pem" -C healthchannel -n healthcare --peerAddresses localhost:7051 --tlsRootCertFiles "${TEST_NETWORK_PATH}/organizations/peerOrganizations/org1.example.com/peers/peer0.org1.example.com/tls/ca.crt" --peerAddresses localhost:9051 --tlsRootCertFiles "${TEST_NETWORK_PATH}/organizations/peerOrganizations/org2.example.com/peers/peer0.org2.example.com/tls/ca.crt" -c '{"function":"InitLedger","Args":[]}' > /dev/null 2>&1; then
         print_success "Healthcare ledger initialized with sample data"
