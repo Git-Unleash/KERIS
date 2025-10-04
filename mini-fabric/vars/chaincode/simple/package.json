@@ -1,0 +1,8 @@
+{
+  "name": "simple",
+  "version": "1.0.0",
+  "main": "simple.js",
+  "dependencies": {
+    "fabric-contract-api": "^2.4.0"
+  }
+}

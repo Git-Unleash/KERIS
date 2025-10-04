@@ -1,0 +1,352 @@
+---
+# ROOTPATH should be set to the absolute path of crypto material starting directory
+# for example: export ROOTPATH=/home/ubuntu/mywork/vars/keyfiles
+"name": "mysite"
+"x-type": "hlfv-2.3.0"
+"version": "1.0.0"
+"client":
+  "organization": "org0.example.com"
+  "cryptoconfig":
+    "path": "${ROOTPATH}"
+  "connection":
+    "timeout":
+      "peer":
+        "endorser": "300"
+        "eventHub": "300"
+        "eventReg": "300"
+      "orderer": "300"
+  "credentialStore":
+    "path": "/tmp/state-store"
+    "cryptoStore":
+      "path": "/tmp/msp"
+  "BCCSP":
+    "security":
+      "enabled": "true"
+      "default":
+        "provider": "SW"
+      "hashAlgorithm": "SHA2"
+      "softVerify": "true"
+      "level": "256"
+
+"channels":
+  "mychannel":
+    "orderers":
+    - "orderer1.example.com"
+    - "orderer2.example.com"
+    - "orderer3.example.com"
+    "peers":
+      "peer1.org0.example.com":
+        "endorsingPeer": true
+        "chaincodeQuery": true
+        "eventSource": true
+      "peer2.org0.example.com":
+        "endorsingPeer": true
+        "chaincodeQuery": true
+        "eventSource": true
+      "peer1.org1.example.com":
+        "endorsingPeer": true
+        "chaincodeQuery": true
+        "eventSource": true
+      "peer2.org1.example.com":
+        "endorsingPeer": true
+        "chaincodeQuery": true
+        "eventSource": true
+
+"organizations":
+  "example.com":
+    "mspid": "example-com"
+    "cryptoPath": "ordererOrganizations/example.com/users/{username}@example.com/msp"
+    "orderers":
+    - "orderer1.example.com"
+    - "orderer2.example.com"
+    - "orderer3.example.com"
+    "certificateAuthorities":
+  "org0.example.com":
+    "mspid": "org0-example-com"
+    "cryptoPath": "peerOrganizations/org0.example.com/users/{username}@org0.example.com/msp"
+    "peers":
+    - "peer1.org0.example.com"
+    - "peer2.org0.example.com"
+    "certificateAuthorities":
+    - "ca1.org0.example.com"
+  "org1.example.com":
+    "mspid": "org1-example-com"
+    "cryptoPath": "peerOrganizations/org1.example.com/users/{username}@org1.example.com/msp"
+    "peers":
+    - "peer1.org1.example.com"
+    - "peer2.org1.example.com"
+    "certificateAuthorities":
+    - "ca1.org1.example.com"
+
+"orderers":
+  "orderer1.example.com":
+    "url": "grpcs://orderer1.example.com:7050"
+    "grpcOptions":
+      "ssl-target-name-override": "orderer1.example.com"
+    "tlsCACerts":
+      "pem": |
+        -----BEGIN CERTIFICATE-----
+        MIICozCCAkigAwIBAgIUUyDvYPOjOLIKlwkfswmfXvXrxm8wCgYIKoZIzj0EAwIw
+        ajELMAkGA1UEBhMCVVMxFzAVBgNVBAgMDk5vcnRoIENhcm9saW5hMRAwDgYDVQQH
+        DAdSYWxlaWdoMRQwEgYDVQQKDAtleGFtcGxlLmNvbTEaMBgGA1UEAwwRdGxzY2Eu
+        ZXhhbXBsZS5jb20wHhcNMjUxMDA0MDczMzM0WhcNMzUxMDAyMDczMzM0WjBqMQsw
+        CQYDVQQGEwJVUzEXMBUGA1UECAwOTm9ydGggQ2Fyb2xpbmExEDAOBgNVBAcMB1Jh
+        bGVpZ2gxFDASBgNVBAoMC2V4YW1wbGUuY29tMRowGAYDVQQDDBF0bHNjYS5leGFt
+        cGxlLmNvbTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABNwCRdQ99lAP+LGGb1XY
+        NIH9DJMGshwXjpyYS44nIJhR3yu5g60LapM4IVT5uJiyvCel8H6Ap7qR82Ycq04S
+        eBKjgcswgcgwHQYDVR0OBBYEFISO/ZNI/YLbNwGXyZ8ZQAbYqGTnMB8GA1UdIwQY
+        MBaAFISO/ZNI/YLbNwGXyZ8ZQAbYqGTnMA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0P
+        AQH/BAQDAgGmMB0GA1UdJQQWMBQGCCsGAQUFBwMBBggrBgEFBQcDAjBGBgNVHREE
+        PzA9hwQK///+ghF0bHNjYS5leGFtcGxlLmNvbYIRdGxzY2EtZXhhbXBsZS1jb22C
+        CWxvY2FsaG9zdIcEfwAAATAKBggqhkjOPQQDAgNJADBGAiEAvu8xwax5b1DW3W0N
+        f96qCsF44Riix9D23N2xBt8i3TQCIQDVKOPL3ZC0/MP34hYS/cHm8yFt5pVy4PVM
+        x/UMwKMkYg==
+        -----END CERTIFICATE-----
+
+  "orderer2.example.com":
+    "url": "grpcs://orderer2.example.com:7050"
+    "grpcOptions":
+      "ssl-target-name-override": "orderer2.example.com"
+    "tlsCACerts":
+      "pem": |
+        -----BEGIN CERTIFICATE-----
+        MIICozCCAkigAwIBAgIUUyDvYPOjOLIKlwkfswmfXvXrxm8wCgYIKoZIzj0EAwIw
+        ajELMAkGA1UEBhMCVVMxFzAVBgNVBAgMDk5vcnRoIENhcm9saW5hMRAwDgYDVQQH
+        DAdSYWxlaWdoMRQwEgYDVQQKDAtleGFtcGxlLmNvbTEaMBgGA1UEAwwRdGxzY2Eu
+        ZXhhbXBsZS5jb20wHhcNMjUxMDA0MDczMzM0WhcNMzUxMDAyMDczMzM0WjBqMQsw
+        CQYDVQQGEwJVUzEXMBUGA1UECAwOTm9ydGggQ2Fyb2xpbmExEDAOBgNVBAcMB1Jh
+        bGVpZ2gxFDASBgNVBAoMC2V4YW1wbGUuY29tMRowGAYDVQQDDBF0bHNjYS5leGFt
+        cGxlLmNvbTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABNwCRdQ99lAP+LGGb1XY
+        NIH9DJMGshwXjpyYS44nIJhR3yu5g60LapM4IVT5uJiyvCel8H6Ap7qR82Ycq04S
+        eBKjgcswgcgwHQYDVR0OBBYEFISO/ZNI/YLbNwGXyZ8ZQAbYqGTnMB8GA1UdIwQY
+        MBaAFISO/ZNI/YLbNwGXyZ8ZQAbYqGTnMA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0P
+        AQH/BAQDAgGmMB0GA1UdJQQWMBQGCCsGAQUFBwMBBggrBgEFBQcDAjBGBgNVHREE
+        PzA9hwQK///+ghF0bHNjYS5leGFtcGxlLmNvbYIRdGxzY2EtZXhhbXBsZS1jb22C
+        CWxvY2FsaG9zdIcEfwAAATAKBggqhkjOPQQDAgNJADBGAiEAvu8xwax5b1DW3W0N
+        f96qCsF44Riix9D23N2xBt8i3TQCIQDVKOPL3ZC0/MP34hYS/cHm8yFt5pVy4PVM
+        x/UMwKMkYg==
+        -----END CERTIFICATE-----
+
+  "orderer3.example.com":
+    "url": "grpcs://orderer3.example.com:7050"
+    "grpcOptions":
+      "ssl-target-name-override": "orderer3.example.com"
+    "tlsCACerts":
+      "pem": |
+        -----BEGIN CERTIFICATE-----
+        MIICozCCAkigAwIBAgIUUyDvYPOjOLIKlwkfswmfXvXrxm8wCgYIKoZIzj0EAwIw
+        ajELMAkGA1UEBhMCVVMxFzAVBgNVBAgMDk5vcnRoIENhcm9saW5hMRAwDgYDVQQH
+        DAdSYWxlaWdoMRQwEgYDVQQKDAtleGFtcGxlLmNvbTEaMBgGA1UEAwwRdGxzY2Eu
+        ZXhhbXBsZS5jb20wHhcNMjUxMDA0MDczMzM0WhcNMzUxMDAyMDczMzM0WjBqMQsw
+        CQYDVQQGEwJVUzEXMBUGA1UECAwOTm9ydGggQ2Fyb2xpbmExEDAOBgNVBAcMB1Jh
+        bGVpZ2gxFDASBgNVBAoMC2V4YW1wbGUuY29tMRowGAYDVQQDDBF0bHNjYS5leGFt
+        cGxlLmNvbTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABNwCRdQ99lAP+LGGb1XY
+        NIH9DJMGshwXjpyYS44nIJhR3yu5g60LapM4IVT5uJiyvCel8H6Ap7qR82Ycq04S
+        eBKjgcswgcgwHQYDVR0OBBYEFISO/ZNI/YLbNwGXyZ8ZQAbYqGTnMB8GA1UdIwQY
+        MBaAFISO/ZNI/YLbNwGXyZ8ZQAbYqGTnMA8GA1UdEwEB/wQFMAMBAf8wDgYDVR0P
+        AQH/BAQDAgGmMB0GA1UdJQQWMBQGCCsGAQUFBwMBBggrBgEFBQcDAjBGBgNVHREE
+        PzA9hwQK///+ghF0bHNjYS5leGFtcGxlLmNvbYIRdGxzY2EtZXhhbXBsZS1jb22C
+        CWxvY2FsaG9zdIcEfwAAATAKBggqhkjOPQQDAgNJADBGAiEAvu8xwax5b1DW3W0N
+        f96qCsF44Riix9D23N2xBt8i3TQCIQDVKOPL3ZC0/MP34hYS/cHm8yFt5pVy4PVM
+        x/UMwKMkYg==
+        -----END CERTIFICATE-----
+
+"peers":
+  "peer1.org0.example.com":
+    "url": "grpcs://peer1.org0.example.com:7051"
+    "grpcOptions":
+      "ssl-target-name-override": "peer1.org0.example.com"
+    "tlsCACerts":
+      "pem": |
+        -----BEGIN CERTIFICATE-----
+        MIICxDCCAmqgAwIBAgIUFFU2W8rLE20V/nwSWjuOMtnPGZkwCgYIKoZIzj0EAwIw
+        dTELMAkGA1UEBhMCVVMxFzAVBgNVBAgMDk5vcnRoIENhcm9saW5hMRAwDgYDVQQH
+        DAdSYWxlaWdoMRkwFwYDVQQKDBBvcmcwLmV4YW1wbGUuY29tMSAwHgYDVQQDDBd0
+        bHNjYTEub3JnMC5leGFtcGxlLmNvbTAeFw0yNTEwMDQwNzMzNThaFw0zNTEwMDIw
+        NzMzNThaMHUxCzAJBgNVBAYTAlVTMRcwFQYDVQQIDA5Ob3J0aCBDYXJvbGluYTEQ
+        MA4GA1UEBwwHUmFsZWlnaDEZMBcGA1UECgwQb3JnMC5leGFtcGxlLmNvbTEgMB4G
+        A1UEAwwXdGxzY2ExLm9yZzAuZXhhbXBsZS5jb20wWTATBgcqhkjOPQIBBggqhkjO
+        PQMBBwNCAASnUs8WsBnX5eKhuWf0riKMV0xW5PGzFIW3pUJxDFPlsmFC7HJ+WUM2
+        y5OSPWgYeSjk8/hxM9z1OqdGGZuDRsX+o4HXMIHUMB0GA1UdDgQWBBSs0WG8QXUe
+        7787mEhsYgwXrgFNXjAfBgNVHSMEGDAWgBSs0WG8QXUe7787mEhsYgwXrgFNXjAP
+        BgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIBpjAdBgNVHSUEFjAUBggrBgEF
+        BQcDAQYIKwYBBQUHAwIwUgYDVR0RBEswSYcECv///oIXdGxzY2ExLm9yZzAuZXhh
+        bXBsZS5jb22CF3Rsc2NhMS1vcmcwLWV4YW1wbGUtY29tgglsb2NhbGhvc3SHBH8A
+        AAEwCgYIKoZIzj0EAwIDSAAwRQIhANXOrg6vbx+NN6Fbup2qaJaMd4crX5S71MKd
+        4bfeqrS5AiABd7JDqGLEOZFLxzjPbAUd1M7on3YywNSZWSDC8FEnHw==
+        -----END CERTIFICATE-----
+
+  "peer2.org0.example.com":
+    "url": "grpcs://peer2.org0.example.com:7051"
+    "grpcOptions":
+      "ssl-target-name-override": "peer2.org0.example.com"
+    "tlsCACerts":
+      "pem": |
+        -----BEGIN CERTIFICATE-----
+        MIICxDCCAmqgAwIBAgIUFFU2W8rLE20V/nwSWjuOMtnPGZkwCgYIKoZIzj0EAwIw
+        dTELMAkGA1UEBhMCVVMxFzAVBgNVBAgMDk5vcnRoIENhcm9saW5hMRAwDgYDVQQH
+        DAdSYWxlaWdoMRkwFwYDVQQKDBBvcmcwLmV4YW1wbGUuY29tMSAwHgYDVQQDDBd0
+        bHNjYTEub3JnMC5leGFtcGxlLmNvbTAeFw0yNTEwMDQwNzMzNThaFw0zNTEwMDIw
+        NzMzNThaMHUxCzAJBgNVBAYTAlVTMRcwFQYDVQQIDA5Ob3J0aCBDYXJvbGluYTEQ
+        MA4GA1UEBwwHUmFsZWlnaDEZMBcGA1UECgwQb3JnMC5leGFtcGxlLmNvbTEgMB4G
+        A1UEAwwXdGxzY2ExLm9yZzAuZXhhbXBsZS5jb20wWTATBgcqhkjOPQIBBggqhkjO
+        PQMBBwNCAASnUs8WsBnX5eKhuWf0riKMV0xW5PGzFIW3pUJxDFPlsmFC7HJ+WUM2
+        y5OSPWgYeSjk8/hxM9z1OqdGGZuDRsX+o4HXMIHUMB0GA1UdDgQWBBSs0WG8QXUe
+        7787mEhsYgwXrgFNXjAfBgNVHSMEGDAWgBSs0WG8QXUe7787mEhsYgwXrgFNXjAP
+        BgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIBpjAdBgNVHSUEFjAUBggrBgEF
+        BQcDAQYIKwYBBQUHAwIwUgYDVR0RBEswSYcECv///oIXdGxzY2ExLm9yZzAuZXhh
+        bXBsZS5jb22CF3Rsc2NhMS1vcmcwLWV4YW1wbGUtY29tgglsb2NhbGhvc3SHBH8A
+        AAEwCgYIKoZIzj0EAwIDSAAwRQIhANXOrg6vbx+NN6Fbup2qaJaMd4crX5S71MKd
+        4bfeqrS5AiABd7JDqGLEOZFLxzjPbAUd1M7on3YywNSZWSDC8FEnHw==
+        -----END CERTIFICATE-----
+
+  "peer1.org1.example.com":
+    "url": "grpcs://peer1.org1.example.com:7051"
+    "grpcOptions":
+      "ssl-target-name-override": "peer1.org1.example.com"
+    "tlsCACerts":
+      "pem": |
+        -----BEGIN CERTIFICATE-----
+        MIICxTCCAmqgAwIBAgIUBRzSGQIGyj2EibtdzMU3WDc3cbwwCgYIKoZIzj0EAwIw
+        dTELMAkGA1UEBhMCVVMxFzAVBgNVBAgMDk5vcnRoIENhcm9saW5hMRAwDgYDVQQH
+        DAdSYWxlaWdoMRkwFwYDVQQKDBBvcmcxLmV4YW1wbGUuY29tMSAwHgYDVQQDDBd0
+        bHNjYTEub3JnMS5leGFtcGxlLmNvbTAeFw0yNTEwMDQwNzM0MThaFw0zNTEwMDIw
+        NzM0MThaMHUxCzAJBgNVBAYTAlVTMRcwFQYDVQQIDA5Ob3J0aCBDYXJvbGluYTEQ
+        MA4GA1UEBwwHUmFsZWlnaDEZMBcGA1UECgwQb3JnMS5leGFtcGxlLmNvbTEgMB4G
+        A1UEAwwXdGxzY2ExLm9yZzEuZXhhbXBsZS5jb20wWTATBgcqhkjOPQIBBggqhkjO
+        PQMBBwNCAAQvJMbanrIi3piiXUnCbF/rRZ3+OcsxjT5yRa7ZBFZBbqAYG2RruP41
+        jWvwvktHkwywIrReoInNQoFY+fw9NMQAo4HXMIHUMB0GA1UdDgQWBBTgOXq9+iNN
+        MHRJOwCe8E/+DCiNIDAfBgNVHSMEGDAWgBTgOXq9+iNNMHRJOwCe8E/+DCiNIDAP
+        BgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIBpjAdBgNVHSUEFjAUBggrBgEF
+        BQcDAQYIKwYBBQUHAwIwUgYDVR0RBEswSYcECv///oIXdGxzY2ExLm9yZzEuZXhh
+        bXBsZS5jb22CF3Rsc2NhMS1vcmcxLWV4YW1wbGUtY29tgglsb2NhbGhvc3SHBH8A
+        AAEwCgYIKoZIzj0EAwIDSQAwRgIhAIc9BaiXa8tL8w32PT+z1drMAkjtc3D2D8/C
+        cZDcJJmhAiEA8XkaHXxH93HLzEXHO5WhWKT/mB72PknJ+aIZHjNQg68=
+        -----END CERTIFICATE-----
+
+  "peer2.org1.example.com":
+    "url": "grpcs://peer2.org1.example.com:7051"
+    "grpcOptions":
+      "ssl-target-name-override": "peer2.org1.example.com"
+    "tlsCACerts":
+      "pem": |
+        -----BEGIN CERTIFICATE-----
+        MIICxTCCAmqgAwIBAgIUBRzSGQIGyj2EibtdzMU3WDc3cbwwCgYIKoZIzj0EAwIw
+        dTELMAkGA1UEBhMCVVMxFzAVBgNVBAgMDk5vcnRoIENhcm9saW5hMRAwDgYDVQQH
+        DAdSYWxlaWdoMRkwFwYDVQQKDBBvcmcxLmV4YW1wbGUuY29tMSAwHgYDVQQDDBd0
+        bHNjYTEub3JnMS5leGFtcGxlLmNvbTAeFw0yNTEwMDQwNzM0MThaFw0zNTEwMDIw
+        NzM0MThaMHUxCzAJBgNVBAYTAlVTMRcwFQYDVQQIDA5Ob3J0aCBDYXJvbGluYTEQ
+        MA4GA1UEBwwHUmFsZWlnaDEZMBcGA1UECgwQb3JnMS5leGFtcGxlLmNvbTEgMB4G
+        A1UEAwwXdGxzY2ExLm9yZzEuZXhhbXBsZS5jb20wWTATBgcqhkjOPQIBBggqhkjO
+        PQMBBwNCAAQvJMbanrIi3piiXUnCbF/rRZ3+OcsxjT5yRa7ZBFZBbqAYG2RruP41
+        jWvwvktHkwywIrReoInNQoFY+fw9NMQAo4HXMIHUMB0GA1UdDgQWBBTgOXq9+iNN
+        MHRJOwCe8E/+DCiNIDAfBgNVHSMEGDAWgBTgOXq9+iNNMHRJOwCe8E/+DCiNIDAP
+        BgNVHRMBAf8EBTADAQH/MA4GA1UdDwEB/wQEAwIBpjAdBgNVHSUEFjAUBggrBgEF
+        BQcDAQYIKwYBBQUHAwIwUgYDVR0RBEswSYcECv///oIXdGxzY2ExLm9yZzEuZXhh
+        bXBsZS5jb22CF3Rsc2NhMS1vcmcxLWV4YW1wbGUtY29tgglsb2NhbGhvc3SHBH8A
+        AAEwCgYIKoZIzj0EAwIDSQAwRgIhAIc9BaiXa8tL8w32PT+z1drMAkjtc3D2D8/C
+        cZDcJJmhAiEA8XkaHXxH93HLzEXHO5WhWKT/mB72PknJ+aIZHjNQg68=
+        -----END CERTIFICATE-----
+
+"certificateAuthorities":
+  "ca1.org0.example.com":
+    "url": "https://ca1.org0.example.com:7054"
+    "tlsCACerts":
+      "pem":
+      - |
+        -----BEGIN CERTIFICATE-----
+        MIICtzCCAl6gAwIBAgIUVzCekYdFKRUt9tM0Tg3BOXBIAGswCgYIKoZIzj0EAwIw
+        cjELMAkGA1UEBhMCVVMxFzAVBgNVBAgMDk5vcnRoIENhcm9saW5hMRAwDgYDVQQH
+        DAdSYWxlaWdoMRkwFwYDVQQKDBBvcmcwLmV4YW1wbGUuY29tMR0wGwYDVQQDDBRj
+        YTEub3JnMC5leGFtcGxlLmNvbTAeFw0yNTEwMDQwNzMzNThaFw0zNTEwMDIwNzMz
+        NThaMHIxCzAJBgNVBAYTAlVTMRcwFQYDVQQIDA5Ob3J0aCBDYXJvbGluYTEQMA4G
+        A1UEBwwHUmFsZWlnaDEZMBcGA1UECgwQb3JnMC5leGFtcGxlLmNvbTEdMBsGA1UE
+        AwwUY2ExLm9yZzAuZXhhbXBsZS5jb20wWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC
+        AAQFRXoYAbWe9BzM62lUAZph8KXv9WDESh8eCoE1hXOj6WNOVyxumuWLPFV4c3iz
+        xudKNEhEIgS0YvOb2Ly4/jfZo4HRMIHOMB0GA1UdDgQWBBTGoLJvdbom3DBY9mhM
+        H8iTFzyVjTAfBgNVHSMEGDAWgBTGoLJvdbom3DBY9mhMH8iTFzyVjTAPBgNVHRMB
+        Af8EBTADAQH/MA4GA1UdDwEB/wQEAwIBpjAdBgNVHSUEFjAUBggrBgEFBQcDAQYI
+        KwYBBQUHAwIwTAYDVR0RBEUwQ4cECv///oIUY2ExLm9yZzAuZXhhbXBsZS5jb22C
+        FGNhMS1vcmcwLWV4YW1wbGUtY29tgglsb2NhbGhvc3SHBH8AAAEwCgYIKoZIzj0E
+        AwIDRwAwRAIgFYEYOnnR8se9nhIxMl9gkssfDBRwqTZmy5piBronJDMCIAvEBnyj
+        3WqhQVWha8FdJkxVq+0pYFcuPiwVoO+aapRy
+        -----END CERTIFICATE-----
+
+    "httpOptions":
+      "verify": "false"
+    "caName": "ca1"
+    "registrar":
+      "enrollId": "admin"
+      "enrollSecret": "adminpw"
+  "ca1.org1.example.com":
+    "url": "https://ca1.org1.example.com:7054"
+    "tlsCACerts":
+      "pem":
+      - |
+        -----BEGIN CERTIFICATE-----
+        MIICuDCCAl6gAwIBAgIUFVahe9QiDVgilrjEbkRFrJB1Ub8wCgYIKoZIzj0EAwIw
+        cjELMAkGA1UEBhMCVVMxFzAVBgNVBAgMDk5vcnRoIENhcm9saW5hMRAwDgYDVQQH
+        DAdSYWxlaWdoMRkwFwYDVQQKDBBvcmcxLmV4YW1wbGUuY29tMR0wGwYDVQQDDBRj
+        YTEub3JnMS5leGFtcGxlLmNvbTAeFw0yNTEwMDQwNzM0MTdaFw0zNTEwMDIwNzM0
+        MTdaMHIxCzAJBgNVBAYTAlVTMRcwFQYDVQQIDA5Ob3J0aCBDYXJvbGluYTEQMA4G
+        A1UEBwwHUmFsZWlnaDEZMBcGA1UECgwQb3JnMS5leGFtcGxlLmNvbTEdMBsGA1UE
+        AwwUY2ExLm9yZzEuZXhhbXBsZS5jb20wWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC
+        AASfZTonaHkaFmZ4Y6E7weGfj+G4Cx2ACEyebqr4rP50BsCPuumuAlDhs33+nwU1
+        9wLQYAk/46259xL1/ICQdeSno4HRMIHOMB0GA1UdDgQWBBRzHSbkidw7Nm4kxpg5
+        K9kn3b9S8DAfBgNVHSMEGDAWgBRzHSbkidw7Nm4kxpg5K9kn3b9S8DAPBgNVHRMB
+        Af8EBTADAQH/MA4GA1UdDwEB/wQEAwIBpjAdBgNVHSUEFjAUBggrBgEFBQcDAQYI
+        KwYBBQUHAwIwTAYDVR0RBEUwQ4cECv///oIUY2ExLm9yZzEuZXhhbXBsZS5jb22C
+        FGNhMS1vcmcxLWV4YW1wbGUtY29tgglsb2NhbGhvc3SHBH8AAAEwCgYIKoZIzj0E
+        AwIDSAAwRQIgE+U3Xv+h59AAavJASpM1wX5xb4hbgiQQqRMDAeGqd64CIQCiWV5H
+        FiMA9UWNMmNvdEz0tkgu2Og4gDBmTJfvegI+Xw==
+        -----END CERTIFICATE-----
+
+    "httpOptions":
+      "verify": "false"
+    "caName": "ca1"
+    "registrar":
+      "enrollId": "admin"
+      "enrollSecret": "adminpw"
+
+"entityMatchers":
+  "orderer":
+  - "mappedHost": "orderer1.example.com"
+    "pattern": "(\\w*)orderer1.example.com(\\w*)"
+    "sslTargetOverrideUrlSubstitutionExp": "orderer1.example.com"
+    "urlSubstitutionExp": "orderer1.example.com:7050"
+  - "mappedHost": "orderer2.example.com"
+    "pattern": "(\\w*)orderer2.example.com(\\w*)"
+    "sslTargetOverrideUrlSubstitutionExp": "orderer2.example.com"
+    "urlSubstitutionExp": "orderer2.example.com:7050"
+  - "mappedHost": "orderer3.example.com"
+    "pattern": "(\\w*)orderer3.example.com(\\w*)"
+    "sslTargetOverrideUrlSubstitutionExp": "orderer3.example.com"
+    "urlSubstitutionExp": "orderer3.example.com:7050"
+  
+  "peer":
+  - "mappedHost": "peer1.org0.example.com"
+    "pattern": "(\\w*)peer1.org0.example.com(\\w*)"
+    "sslTargetOverrideUrlSubstitutionExp": "peer1.org0.example.com"
+    "urlSubstitutionExp": "peer1.org0.example.com:7051"
+  - "mappedHost": "peer2.org0.example.com"
+    "pattern": "(\\w*)peer2.org0.example.com(\\w*)"
+    "sslTargetOverrideUrlSubstitutionExp": "peer2.org0.example.com"
+    "urlSubstitutionExp": "peer2.org0.example.com:7051"
+  - "mappedHost": "peer1.org1.example.com"
+    "pattern": "(\\w*)peer1.org1.example.com(\\w*)"
+    "sslTargetOverrideUrlSubstitutionExp": "peer1.org1.example.com"
+    "urlSubstitutionExp": "peer1.org1.example.com:7051"
+  - "mappedHost": "peer2.org1.example.com"
+    "pattern": "(\\w*)peer2.org1.example.com(\\w*)"
+    "sslTargetOverrideUrlSubstitutionExp": "peer2.org1.example.com"
+    "urlSubstitutionExp": "peer2.org1.example.com:7051"
+  
+  "certificateAuthorities":
+  - "mappedHost": "ca1.org0.example.com"
+    "pattern": "(\\w*)ca1.org0.example.com(\\w*)"
+    "sslTargetOverrideUrlSubstitutionExp": "ca1.org0.example.com"
+    "urlSubstitutionExp": "ca1.org0.example.com:7054"
+  - "mappedHost": "ca1.org1.example.com"
+    "pattern": "(\\w*)ca1.org1.example.com(\\w*)"
+    "sslTargetOverrideUrlSubstitutionExp": "ca1.org1.example.com"
+    "urlSubstitutionExp": "ca1.org1.example.com:7054"
